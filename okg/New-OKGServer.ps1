@@ -143,6 +143,8 @@ try {
     $sql.Add("UPDATE settings SET value = 'https://$HostName/' WHERE setting = 'serverurl';")
     $sql.Add("REPLACE INTO settings (setting, value) VALUES ('gamename', 'OKG'), ('villagename', 'Simpevarp');")
     $sql.Add("UPDATE accounts SET location = 'Simpevarp' WHERE location = 'Degolburg';")
+    # Start the staff accounts on a clean page: their stored LoGD page is not copied.
+    $sql.Add("UPDATE accounts SET restorepage = 'village.php', allowednavs = '', loggedin = 0;")
     Invoke-Sql $OkgDb ($sql -join "`n") | Out-Null
     $staff = Invoke-Sql $OkgDb 'SELECT COUNT(*) FROM accounts;'
     Write-Ok "Players removed; $staff staff account(s) kept"
@@ -170,7 +172,14 @@ $connect = [regex]::Replace($connect, "('DB_DATACACHEPATH'\s*=>\s*)(['`"]).*?\2"
 $connect = $connect -replace '(?m)^//This file automatically created.*$', "// Written by okg\New-OKGServer.ps1 on $(Get-Date -Format 'yyyy-MM-dd HH:mm') from LoGD's dbconnect.php"
 [IO.File]::WriteAllText((Join-Path $OkgGame 'dbconnect.php'), $connect, $NoBom)
 Set-Content -Path (Join-Path $OkgGame 'LOTGD_VERSION') -Value (Get-Content (Join-Path $Repo 'VERSION') -TotalCount 1).Trim() -Encoding ASCII
-Write-Ok 'dbconnect.php and LOTGD_VERSION written'
+# The async settings: LoGD's own file if it has one, else the defaults.
+$asyncFile = Join-Path $OkgGame 'config\async.settings.php'
+if (-not (Test-Path $asyncFile)) {
+    $fromLogd = Join-Path $LoGDRoot 'game\config\async.settings.php'
+    $from = if (Test-Path $fromLogd) { $fromLogd } else { Join-Path $OkgGame 'config\async.settings.php.dist' }
+    if (Test-Path $from) { Copy-Item $from $asyncFile -Force }
+}
+Write-Ok 'dbconnect.php, LOTGD_VERSION and async.settings.php written'
 
 # ---------------------------------------------------------------------------
 Write-Step 'Old modules and their compatibility layer'
