@@ -5,6 +5,19 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.30
+
+- **Work skills instead of Dark Arts, Thieving Skills and Mystical Powers.**
+  Three new specialties (Manage Modules → Specialties), each with four moves
+  in a fight:
+  - **Cutting**: Mark Out the Cut, Band Saw, Plasma Arc, Diamond Wire Saw.
+  - **Safety**: STARK (Stop, Think, Act, React, Communicate), Toolbox Talk,
+    Lockout / Tagout, Stop Work.
+  - **Rigging**: Chain Hoist, Call the Crane Operator, Bring the Whole Crew,
+    Heavy Lift.
+  Installing them switches the fantasy specialties off; everyone picks a work
+  skill on their next new day ("What are you best at on the job?").
+
 ## 2026.12.29
 
 - **Login box: the radiation symbol sits inside the box.** It stuck out over
