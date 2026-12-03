@@ -12,6 +12,8 @@ declare(strict_types=1);
  *    creatures (category "O1 system", three per level) and takes the game's
  *    fantasy creatures out of the plant (In forest: off; uninstalling puts
  *    them back). The "Nuclear" creatures stay in.
+ *  - VDI: for plant systems the VDI (black helmet, the system expert) says
+ *    what the system carried: seawater and test water run cold, reactor water hot.
  *  - Surveys: before each fight the component is surveyed and gets a
  *    contamination level, low, medium or high. Deeper rooms run hotter.
  *    Hotter pieces fight harder and pay more. The level is kept on the
@@ -241,6 +243,15 @@ function okgplant_dohook(string $hookname, array $args): array
                 'medium' => ['`^MEDIUM`0', 'clearly above background', 'Full protective gear, and keep the cut short.'],
                 'high' => ['`$HIGH`0', 'far above background', 'Hot. Every minute here counts against your dose.'],
             ][$c];
+            // The VDI (black helmet) knows what each system carried; plant systems only, and not in the admin building or workshops.
+            if (($args['creaturecategory'] ?? '') === OKGPLANT_CATEGORY && $level >= 3) {
+                $carried = [
+                    'low' => ['it only ever carried seawater', 'it ran test water, nothing more', 'it carried service water, outside the controlled loops'],
+                    'medium' => ['it carried condensate from the turbine side', 'it carried feedwater, one step from the reactor', 'it carried water from the cleanup system'],
+                    'high' => ['it carried reactor water', 'it was part of the primary loop, straight from the core', 'it carried water from the reactor pool'],
+                ][$c];
+                output("`7Your VDI, black helmet on, checks the system drawings: `&%s`7.`0`n", $carried[array_rand($carried)]);
+            }
             output("`7You survey `&%s`7 before cutting: the readings are %s. Contamination: %s. `7%s`0`n`n",
                 (string) ($args['creaturename'] ?? 'it'), $reading[1], $reading[0], $reading[2]);
             break;
