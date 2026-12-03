@@ -218,7 +218,7 @@ function nuclear_runevent(array $ev, string $from): void
         case 'search':
             set_module_pref('seen', 1);
             if (nuclear_hse()) {
-                nuclear_say(sprintf("`7You are on your way into %s when someone in a green HSE helmet steps out of a side door and checks your badge against a clipboard.`n`n"
+                nuclear_say(sprintf("`7You are on your way into %s when someone in a green HSE helmet steps out of a side door, taps your dark blue helmet and checks your badge against a clipboard.`n`n"
                     . "`&\"Your refresher course is overdue. In here, please. You can't go on until it's done.\"`n`n"
                     . "`7The side room has a projector, a jug of coffee that has seen better days and a laminated sign on the door: `^Today's course: %s.`7 "
                     . "Pass it and you go back to work. Fail it and HSE keeps your access badge until tomorrow.", nuclear_room(), nuclear_title($ev)));

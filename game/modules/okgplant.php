@@ -213,7 +213,7 @@ function okgplant_dohook(string $hookname, array $args): array
         case 'forest-desc':
             $level = max(1, min(16, (int) $session['user']['level']));
             [$room, $desc] = okgplant_rooms()[$level];
-            output("`n`^Today your crew is working in %s.`0 `7%s`0`n", $room, $desc);
+            output("`n`^Today you and your crew, dark blue helmets on, are working in %s.`0 `7%s`0`n", $room, $desc);
             break;
 
         case 'creatureencounter':
