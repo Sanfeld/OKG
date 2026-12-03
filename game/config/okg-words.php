@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 return [
     // The rest of the map (Simpevarp, Clab, M/S Sigrid, the simulator, the fund, O3).
-    'Legend of the Green Dragon' => 'OKG',
+    'the Legend of the Green Dragon' => 'The Dismantling of OKG',
+    'The Legend of the Green Dragon' => 'The Dismantling of OKG',
+    'Legend of the Green Dragon' => 'The Dismantling of OKG',
     'The Green Dragon' => 'The O3 Outage',
     'the Green Dragon' => 'the O3 Outage',
     'the green dragon' => 'the O3 outage',

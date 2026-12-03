@@ -6,6 +6,7 @@ game/dbconnect.php
 setup-secrets.txt
 root-client.cnf
 data/
+!game/vendor/**/data/
 game/logs/*
 !game/logs/.gitkeep
 game/datacache/
