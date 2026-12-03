@@ -76,6 +76,37 @@ function nuclear_perday(): int
     return max(0, (int) get_module_setting('perday', 'nuclearevents'));
 }
 
+/** OKG: the events are HSE refresher courses (setting in Nuclear events, on by default). */
+function nuclear_hse(): bool
+{
+    if (!is_module_active('nuclearevents')) {
+        return true;
+    }
+    $v = get_module_setting('hse', 'nuclearevents');
+    return $v === null || $v === '' ? true : (bool) $v;
+}
+
+/** The course title: the event module's own name. */
+function nuclear_title(array $ev): string
+{
+    $f = $ev['module'] . '_getmoduleinfo';
+    return function_exists($f) ? (string) ($f()['name'] ?? $ev['module']) : $ev['module'];
+}
+
+/** Where the player is working in O1 today. */
+function nuclear_room(): string
+{
+    global $session;
+    if (!function_exists('okgplant_rooms') && is_module_active('okgplant')) {
+        injectmodule('okgplant');
+    }
+    if (function_exists('okgplant_rooms')) {
+        $rooms = okgplant_rooms();
+        return $rooms[max(1, min(16, (int) $session['user']['level']))][0] ?? 'the plant';
+    }
+    return 'the plant';
+}
+
 /** 0 if this event was seen today, the daily limit is reached or the player is too low; else the chance. */
 function nuclear_chance(string $module): int
 {
@@ -186,6 +217,15 @@ function nuclear_runevent(array $ev, string $from): void
         case '':
         case 'search':
             set_module_pref('seen', 1);
+            if (nuclear_hse()) {
+                nuclear_say(sprintf("`7You are on your way into %s when someone in a yellow HSE vest steps out of a side door and checks your badge against a clipboard.`n`n"
+                    . "`&\"Your refresher course is overdue. In here, please. You can't go on until it's done.\"`n`n"
+                    . "`7The side room has a projector, a jug of coffee that has seen better days and a laminated sign on the door: `^Today's course: %s.`7 "
+                    . "Pass it and you go back to work. Fail it and HSE keeps your access badge until tomorrow.", nuclear_room(), nuclear_title($ev)));
+                addnav('HSE course');
+                addnav('Sit down and start the course', $from . 'op=enter');
+                break;
+            }
             nuclear_say("`7{$ev['hook']['text']}");
             addnav('Something is wrong');
             addnav($ev['hook']['follow'], $from . 'op=enter');
@@ -200,6 +240,9 @@ function nuclear_runevent(array $ev, string $from): void
         case 'enter':
             set_module_pref('danger', 0);
             set_module_pref('run', '[]');
+            if (nuclear_hse()) {
+                nuclear_say("`7The lights go down and the instructor clicks to the first slide: `&\"This happened. You are on shift that day. Every choice you make, make it as if it were real.\"`n`n");
+            }
             nuclear_say("`7{$ev['enter']}`n`n");
             nuclear_stage($ev, $from, min(array_keys($stages)));
             break;
@@ -357,7 +400,13 @@ function nuclear_saved(array $ev, string $how): void
     }
     nuclear_say(sprintf("`^%s`n", sprintf($w['loot'], "`5{$gems} gems`^", "`^{$gold} gold`^")));
     output("`^You gain `#%s experience`^.`0`n", $exp);
-    addnews($perfect ? $w['news'][1] : $w['news'][0], $session['user']['name']);
+    if (nuclear_hse()) {
+        output("`n`@HSE signs your training record: `bcourse passed`b%s. You get your badge back and return to work.`0`n", $perfect ? ', with full marks' : '');
+        set_module_pref('hsepassed', (int) get_module_pref('hsepassed') + 1);
+        addnews('%s passed the HSE course "' . nuclear_title($ev) . '"' . ($perfect ? ' with full marks.' : '.'), $session['user']['name']);
+    } else {
+        addnews($perfect ? $w['news'][1] : $w['news'][0], $session['user']['name']);
+    }
 
     addnav('Afterwards');
     addnav('What really happened?', 'runmodule.php?module=' . $ev['module'] . '&op=debrief');
@@ -381,6 +430,24 @@ function nuclear_lost(array $ev, int $honour): void
         $lost_gems = min(2, (int) $session['user']['gems']);
     }
 
+    if (nuclear_hse()) {
+        // OKG: nobody dies on a course. HSE keeps your badge until tomorrow.
+        $lost_exp = (int) round((int) $session['user']['experience'] * [0 => 0.06, 1 => 0.04, 2 => 0.02][$grade]);
+        $text = str_replace('`bYOU ARE DEAD.`b', '`bIN THE SCENARIO, YOU DID NOT SURVIVE.`b', $l['text']);
+        nuclear_say("`n`n`7The screen goes red.`n`n{$text}`n`n`7{$l['grade'][$grade]}`n");
+        output("`n`\$`bCourse failed.`b`0 `7The instructor turns the lights back on and holds out a hand for your access badge. `&\"You can have it back tomorrow. Read the material tonight.\"`7 You go home for the day.`0`n");
+        set_module_pref('hsefailed', (int) get_module_pref('hsefailed') + 1);
+        addnews('%s failed the HSE course "' . nuclear_title($ev) . '" and was sent home for the day.', $session['user']['name']);
+        $session['user']['experience'] = max(0, (int) $session['user']['experience'] - $lost_exp);
+        $session['user']['turns'] = 0;
+        debuglog("failed HSE course {$ev['module']} (honour $honour/$max): -$lost_exp exp, sent home");
+        output("`n`\$You lose %s experience and all your work in O1 for today.`0", $lost_exp);
+        addnav('Afterwards');
+        addnav('What really happened?', 'runmodule.php?module=' . $ev['module'] . '&op=debrief');
+        addnav('Go home', 'village.php');
+        $session['user']['specialinc'] = '';
+        return;
+    }
     nuclear_say("`n`n{$l['text']}`n`n`7{$l['grade'][$grade]}`n");
     addnews($l['news'][$grade], $session['user']['name']);
 

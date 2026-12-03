@@ -160,3 +160,4 @@ twofactorauth	Security	Two Factor Auth
 unclean	Administrative	Unclean Commentary Tracker
 villhut	Village	Villager's Hut
 weather	General	Weather
+claudeconnector
