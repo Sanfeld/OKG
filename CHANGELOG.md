@@ -5,6 +5,19 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.23
+
+- **Simpevarp's menu is OKG's.** "Ale Alley" is now **Matrum**, with Simpevarp
+  Inn, the Vehicle Pool (mounts), the Smoking Shelter (the gardens), the
+  Veterans' Bench (the curious rock) and the Crew Rooms (clan halls). The
+  Shops have the Nuclear Waste Fund, the Coffee Machine (the gypsy) and the
+  Name Badge Printer (the pavilion). Also the Contractor Office (mercenary
+  camp), Ambush a Colleague (PvP), the Staff Lodge, the Health Centre and the
+  Crew List.
+- **Fixed: menu links kept their old names** (such as "Ye Olde Bank") even
+  where the page itself was renamed: word swaps now also work right after a
+  menu link's shortcut letter.
+
 ## 2026.12.22
 
 - **The game is called The Dismantling of OKG**: in the heading, the browser
