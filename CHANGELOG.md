@@ -5,6 +5,21 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.20
+
+- **Waste sorting, as the Waste department does it.** Every piece in O1 is
+  now surveyed into one of the real waste classes, and the deeper the room,
+  the dirtier it gets:
+  - **Free class**: clean, straight to recycling.
+  - **DFA**: slightly contaminated, cleaned to free class.
+  - **SMA**: contaminated; pipe and tube ends taped shut.
+  - **MLA**: very contaminated; extra PPE first. Fighting MLA in less than a
+    protective coverall hurts more.
+- **After each win you sort the pieces.** Pick the right box and the Waste
+  department signs it off (gold and experience). Too careful costs gold;
+  not careful enough fails the measurement at the gate, costs experience and
+  some dose. Your sorted-right and sent-back counts are kept.
+
 ## 2026.12.19
 
 - **The world around the plant.** The capital is **Simpevarp**, the village
