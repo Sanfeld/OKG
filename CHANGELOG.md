@@ -1,8 +1,34 @@
 # Changelog
 
-Each version here is published as a GitHub release when `VERSION` changes on
-`master`. The server's LoGD Updater installs it from the game's
-**Superuser Grotto → Game updates** page.
+OKG: the nuclear decommissioning game, a fork of Sanfeld/LoGD. Each version
+here is published as a GitHub release when `VERSION` changes on `master`. The
+server's OKG Updater installs it from the game's **Superuser Grotto → Game
+updates** page.
+
+## 2026.12.18 (first OKG release)
+
+- **O1 instead of the forest.** Every level works in its own room of the
+  decommissioned reactor O1, from the admin building up to the reactor
+  pressure vessel and the biological shield. 46 plant components replace the
+  fantasy creatures; the nuclear creatures stay.
+- **Surveys before cutting.** Each piece gets a contamination reading (low,
+  medium, high), and the VDI (black helmet) says what the system carried.
+  Hotter pieces fight harder and pay more.
+- **HSE courses.** The nuclear events (Chernobyl, Three Mile Island, Forsmark,
+  Barsebäck, Fukushima, Dragon's Tail) are refresher courses HSE (green helmet)
+  pulls you into. Fail and HSE keeps your badge until tomorrow.
+- **Tools and safety equipment.** Weapons are tools from a screwdriver to an
+  oxy-acetylene torch; armor is safety equipment from cotton gloves to a
+  Sundström powered mask. The weapon shop is the tool store everyone calls
+  Biltema.
+- **Simpevarp** is the town, the crew wear dark blue helmets, and the skin is
+  Noir made square and radioactive, with the radiation symbol as its icon.
+- **Claude connector** (from LoGD 2026.12.18).
+- About 75% of the modules are left out to start with (`okg/modules-kept.txt`).
+
+---
+
+LoGD history before the fork:
 
 ## 2026.12.17
 
