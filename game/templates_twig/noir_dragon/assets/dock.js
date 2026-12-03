@@ -455,7 +455,31 @@
         it.a.click();
     }
 
+    /* Desktop: staff pages list every category before the way out; move the Grotto and village links to the top. */
+    function deskWayOut() {
+        if (!ADMIN.test(here().page)) { return; }
+        var nav = document.querySelector('nav.nd-nav [data-lotgd-region="nav"]');
+        if (!nav) { return; }
+        var link = Array.prototype.filter.call(nav.querySelectorAll('a.nav'), function (a) {
+            var info = parse(a.getAttribute('href'));
+            return info && !info.q.get('op') && (info.page === 'superuser.php' || info.page === 'village.php');
+        })[0];
+        if (!link) { return; }
+        /* The navcollapse module wraps each section's links in a box; move the box with its heading. */
+        var unit = link.closest('.modCollapse') || link;
+        while (unit.parentNode && unit.parentNode !== nav) { unit = unit.parentNode; }
+        var head = unit;
+        while (head && !(head.nodeType === 1 && (head.classList.contains('navhead') || head.querySelector && head.querySelector(':scope > .navhead')))) { head = head.previousSibling; }
+        var first = nav.firstElementChild;
+        if (!head || head === first) { return; }
+        var group = [head];
+        for (var n = head.nextSibling; n && n !== unit.nextSibling; n = n.nextSibling) { group.push(n); }
+        var anchor = first;
+        group.forEach(function (node) { nav.insertBefore(node, anchor); });
+    }
+
     function render() {
+        deskWayOut();
         var dock = document.getElementById('ndDock');
         var root = navRoot();
         if (!dock || !root) { return; }
@@ -632,6 +656,22 @@
                 if (head) { head.setAttribute('aria-expanded', 'true'); }
             }
         });
+
+        /* Staff pages list every category first: put the way out (Grotto, village) at the top, open. */
+        if (ADMIN.test(cur.page)) {
+            var out = Array.prototype.filter.call(nav.querySelectorAll('.nd-sec'), function (sec) {
+                return Array.prototype.some.call(sec.querySelectorAll('a.nav'), function (a) {
+                    var info = parse(a.getAttribute('href'));
+                    return info && !info.q.get('op') && (info.page === 'superuser.php' || info.page === 'village.php');
+                });
+            })[0];
+            if (out && out !== nav.querySelector('.nd-sec')) {
+                nav.insertBefore(out, nav.querySelector('.nd-sec'));
+                out.classList.add('is-open', 'is-local');
+                var outHead = out.querySelector('.nd-sec__head');
+                if (outHead) { outHead.setAttribute('aria-expanded', 'true'); }
+            }
+        }
 
         /* Mercenaries you cannot hire are plain text: say why. */
         if (cur.page === 'mercenarycamp.php' && !cur.q.get('op')) {
