@@ -250,7 +250,8 @@ class Translator
     /**
      * OKG: swap whole words from config/okg-words.php ("the forest" -> "O1").
      * Never inside an address or a name: not before ".php", "_" or a letter,
-     * and not after "/", "=", "?", "_" or "&".
+     * and not after "/", "=", "?", "_" or "&" (but right after a colour or
+     * format code such as `b or `@ is fine).
      */
     public static function okgWords(string|array $text): string|array
     {
@@ -261,11 +262,11 @@ class Translator
             $map = is_file($file) ? (array) (require $file) : [];
             uksort($map, static fn($a, $b) => strlen((string) $b) <=> strlen((string) $a));
             $pattern = $map
-                ? '/(?<![\\w\/=?&])(' . implode('|', array_map(static fn($w) => preg_quote((string) $w, '/'), array_keys($map))) . ')(?![\\w]|\\.php)/u'
+                ? '/(?:(?<=`.)|(?<![\\w\/=?&]))(' . implode('|', array_map(static fn($w) => preg_quote((string) $w, '/'), array_keys($map))) . ')(?![\\w]|\\.php)/u'
                 : '';
         }
         if ($pattern === '') {
-            return $text;
+            return is_string($text) ? self::okgTexts($text) : $text;
         }
         if (is_array($text)) {
             foreach ($text as $k => $v) {
@@ -275,7 +276,21 @@ class Translator
             }
             return $text;
         }
-        return (string) preg_replace_callback($pattern, static fn($m) => $map[$m[1]] ?? $m[1], $text);
+        return (string) preg_replace_callback($pattern, static fn($m) => $map[$m[1]] ?? $m[1], self::okgTexts($text));
+    }
+
+    /**
+     * OKG: whole texts replaced from config/okg-texts.php (the village, bank,
+     * Clab, simulator and O3 pages). Only an exact match is replaced.
+     */
+    public static function okgTexts(string $text): string
+    {
+        static $texts = null;
+        if ($texts === null) {
+            $file = dirname(__DIR__, 2) . '/config/okg-texts.php';
+            $texts = is_file($file) ? (array) (require $file) : [];
+        }
+        return isset($texts[$text]) ? (string) $texts[$text] : $text;
     }
 
     /**

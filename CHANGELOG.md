@@ -5,6 +5,23 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.19
+
+- **The world around the plant.** The capital is **Simpevarp**, the village
+  by the plant. The other towns are **Oskarshamn** (humans), **Figeholm**
+  (elves) and **Äspö** (dwarves, 450 m underground); trolls and pirates are
+  switched off. You travel between them on **M/S Sigrid**: calm crossings
+  and rough ones.
+- **Clab** replaces the graveyard: the dead cool off in the pools 30 m down,
+  and Ramius is the Keeper of the Pools.
+- **The Simulator at Simpevarp** replaces the training grounds, and **the
+  Nuclear Waste Fund** replaces the bank.
+- **The final boss is the O3 Outage**: badge in at O3, the one reactor still
+  running, and take on a beast made of work orders, permits and coffee.
+- Texts are swapped through `game/config/okg-words.php` (names) and
+  `game/config/okg-texts.php` (whole sentences), so the game's own pages stay
+  unchanged. Word swaps now also work right after a colour code.
+
 ## 2026.12.18 (first OKG release)
 
 - **O1 instead of the forest.** Every level works in its own room of the
