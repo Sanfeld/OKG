@@ -218,12 +218,12 @@
     function forestPlan(items) {
         var buttons = [];
         var huntPages = { 'forest.php': 1, 'graveyard.php': 1 };
-        var names = { slum: 'Slum', thrill: 'Thrill', suicide: 'Suicidal' };
+        var names = { slum: 'Safe', thrill: 'Controlled', suicide: 'Reactor' };
         items.forEach(function (it) {
             var op = it.q.get('op');
             var type = it.q.get('type');
             if ((huntPages[it.page] && op === 'search') || (it_is_forestmod(it) && op === 'fight')) {
-                var base = it.page === 'graveyard.php' ? 'Torment' : 'Hunt';
+                var base = it.page === 'graveyard.php' ? 'Torment' : 'Room';
                 buttons.push({ it: it, label: type ? (names[type] || type) : base, icon: type ? null : 'hunt', kind: type ? 'quiet' : 'primary', order: type ? 2 : 1 });
             } else if (it.page === 'forest.php' && op === 'dragon') {
                 buttons.push({ it: it, label: 'Dragon', icon: 'dragon', kind: 'gold', order: 4 });

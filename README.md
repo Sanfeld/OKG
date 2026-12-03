@@ -1,3 +1,40 @@
+# OKG
+
+**OKG** is a nuclear-themed game built on Legend of the Green Dragon
+(NB-Core), forked from [Sanfeld/LoGD](https://github.com/Sanfeld/LoGD) on
+3 December 2026. It runs beside LoGD on the same server, at
+**https://okg.sanfeld.com**, with its own site, database, updater and
+releases. Nothing done here reaches the LoGD server.
+
+| | LoGD | OKG |
+|---|---|---|
+| Address | lotgd.sanfeld.com | okg.sanfeld.com |
+| Folder | `C:\inetpub\lotgd` | `C:\inetpub\okg` |
+| PHP | `C:\PHP\lotgd` | `C:\PHP\okg` |
+| IIS site, app pool, port | LoGD, LoGD, 8443 | OKG, OKG, 8444 |
+| Database | `lotgd` | `okg` |
+| Updater task, releases | LoGD Updater, `lotgd-*.zip` | OKG Updater, `okg-*.zip` |
+
+**Building the OKG server:** download this repository (Code → Download ZIP),
+unzip it on the server and run, as Administrator:
+
+```powershell
+.\okg\New-OKGServer.ps1
+```
+
+It sets up the OKG site, copies the LoGD database **without the players**
+(staff accounts stay), switches off about 75% of the modules (the ones not in
+[`okg/modules-kept.txt`](okg/modules-kept.txt): the official core modules, the
+game's own and what they need), and installs the OKG Updater. Cloudflare
+already routes okg.sanfeld.com to 127.0.0.1:8444 through the LOTGD tunnel.
+Switched-off modules stay installed: turn any back on in Manage Modules.
+
+The rest of this README is LoGD's and applies to OKG too; the scripts
+(`Setup-LoGD.ps1`, `updater\*`, `legacy-modules\*`) keep their names but
+default to OKG's folders, port, database and repository.
+
+---
+
 # LOTGD: Legend of the Green Dragon, updated
 
 > *2014: "This will be used for all Legend of the Green Dragon code. The project

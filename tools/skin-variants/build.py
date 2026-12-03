@@ -130,6 +130,9 @@ def emblem(p: dict) -> str:
         '#8a6a2a': p['gold_dim'],
         '#06130d': p['base'],
     }
+    if 'Radiation symbol' in svg:
+        # OKG: the radiation symbol is black and yellow in every colour version.
+        return svg
     for old, new in swaps.items():
         if old not in svg:
             raise SystemExit(f'emblem.svg no longer contains {old}: update the swaps in build.py')

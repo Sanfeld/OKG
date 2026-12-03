@@ -1,0 +1,163 @@
+addgems	Village	Add Gems module
+additionaltattoos	Village	Additional Tattoos
+admin_recommendations	Administrative	Admin Recommendations
+applebob	Village	Sichae's Apple Bobbing
+avatar	Lodge	Bio Avatars
+barseback	Forest Specials	The Wool in the Water (Barsebäck)
+bioalt	Administrative	Bio Alt
+biocomment	Administrative	Bio Commentary
+bloodbank	Village	Blood Bank
+breakin	Inn	Breakin Module
+calendar	General	Calendar
+cedrikspotions	Inn	Cedrik's Potion Shop
+cemetery	Village	Cemetery Spook Module
+chernobyl	Forest Specials	The Sirens of Unit 4 (Chernobyl)
+cities	Cities	Multiple Cities
+clancommentaryoverview	Administrative	Clan Commentary Overview
+claneditor	Administrative	Clan Editor
+clannews	Clan	Clan News
+clantrees	Christmas	Clan Christmas Trees
+collapse	General	Collapsible Content Sections
+costumeshop	Village	Costume Shop
+crazyaudrey	Forest Specials	Crazy Audrey's Petting Zoo
+createfiltertitle	Administrative	Title Filter at Creation
+crying	Inn Specials	Crying Lady
+dag	Inn	Dag Durnick Bounties
+dagbandits	Quest	Bandits Quest
+dagmanticore	Quest	Manticore Quest
+dagminotaur	Quest	Minotaur Quest
+dagquests	Quest	Dags Quests
+darkhorse	Forest Specials	Dark Horse Tavern
+deputymoderator	Administrative	Deputy Moderator
+dragonattack	Forest Specials	The Dragon Attacks
+dragonbuffercizer	Dragon Mods	Dragon Buffercizer
+dragonplace	Forest	Dragon Place
+dragonstail	Forest Specials	Tickling the Dragon's Tail (Los Alamos)
+drinks	Inn	Exotic Drinks
+druid	Forest Specials	Druid
+drunkard	Inn Specials	Drunkard
+eggcontest	Easter	Easter Egg Decorating Contest
+ella	Village	Ella's Dance Studio
+expbar	Stat Display	Experience Bar
+extlinks	General	External Links
+extrafights	Lodge	Extra Forest Fights
+fairy	Forest Specials	Forest Fairy
+fairydust	Lodge	Fairy Dust
+faq_central_server	General	FAQ for Classic Server
+faqmute	Administrative	Newbie Mute
+ferryman	Forest Specials	Ferryman
+findgem	Forest Specials	Find Gems
+findgold	Forest Specials	Find Gold
+flawlesscap	Forest	Flawless Fight Cap
+foilwench	Forest Specials	Foilwench
+forestturn	Forest Specials	Forest Turn win/lose
+forsmark	Forest Specials	Twenty Minutes in the Dark (Forsmark)
+frosty	Village Specials	Frosty the Snowman
+fukushima	Forest Specials	The Wall Was Too Low (Fukushima)
+funddrive	Administrative	Fund Drive Indicator
+funddriverewards	Administrative	Fund Drive Rewards
+game_dice	Darkhorse Game	Dice Game for DarkHorse
+game_fivesix	Darkhorse Game	Five Sixes Dice Game
+game_stones	Darkhorse Game	Stones Game for DarkHorse
+gameupdate	Administrative	Game updates (GitHub)
+gardener	Gardens	Gardener
+gardenparty	Gardens	Garden Party
+gauntlet	Village	The Gauntlet
+ghosthut	Village	Ghost Town Villager's Hut
+ghosttown	Village	Ghost Town
+giftshoppe	Christmas	Holiday Gift Shop
+globalhp	Administrative	Global Hitpoint Limits
+glowingstream	Forest Specials	Glowing Stream
+goblinhotel	Village	Goblin Hotel
+goldmine	Forest Specials	Gold Mine
+golinda	Lodge	Golinda
+grassyfield	Forest Specials	Grassy Field
+grave	Travel Specials	Traveller's Grave
+gravebless	Graveyard	Ramius' Blessing
+graveofdragons	Graveyard Specials	Grave of Dragons
+grottosort	Administrative	Sorted Grotto menus
+haberdasher	Village	Deimos' Haberdashery
+hauntedlibrary	Village	The Haunted Library
+healthbar	Stat Display	Health Bar
+heidi	Village	Well-wisher module
+holiday_xmas	Holiday Texts	Holiday - Christmas
+holidayhotel	Village	Holiday Hotel
+icecastle	Village	The Ice Castle
+icetown	Village	Ice Town
+innchat	Inn	Additional Inn Chat topics
+inncoupons	Lodge	Inn Coupons
+jeweler	Village	Jeweler
+jewelmonster	Forest Specials	Jewelry Monster
+kissingbooth	Village	The Kissing Booth
+kitchen	Village	Kitchen of DOOM
+klutz	Village Specials	Village Klutz
+legacycompat	Administrative	Legacy Module Compatibility
+lottery	Inn	Cedrik's Lottery
+lovers	Inn	Violet and Seth Lovers
+luckydip	Village	Lucky Dip
+meaninglesscode	Commentary	Hide Meaningless Appo Codes
+mightyblogs	General	MightyE Blogs Public Release
+modloc	Administrative	Module Locations
+moons	General	Moons
+mountrarity	Mounts	Mount Rarity
+mountupgrade	Mounts	Mount Upgrade
+mutemod	Administrative	Mute Moderation
+namedmount	Lodge	Named Mounts
+nuclearcreatures	Forest	Nuclear creatures
+nuclearevents	Forest Specials	Nuclear events: daily limit
+offering	Village Specials	Offering Special
+oldchurch	Village	The Old Church
+oldhouse	Village	The Old House
+oldman	Forest Specials	Old Man
+ornament	Christmas	Christmas Ornament Contest
+outhouse	Forest	Gnomish Outhouse
+peerpressure	Village Specials	Peer Pressure
+petra	Village	Petra the Tattoo Artist
+pinata	Forest Specials	Pinata
+pointstransfer	Lodge	Points Transfer
+prizemount	General	Prize Mount
+prorate_donations	Administrative	Prorated Donator Points
+pumpkin	Village	Pumpkin Carving Contest
+pvpblock	PVP	PvP Block
+pvpimmunity	PVP	PVP Immunity
+racedwarf	Races	Race - Dwarf
+raceelf	Races	Race - Elf
+racehuman	Races	Race - Human
+racepirate	Races	Race - Pirate
+racetroll	Races	Race - Troll
+recentsql	Administrative	Recent SQL/PHP history
+riddles	Forest Specials	Riddling Gnome
+rspgnome	Forest Specials	The RSP gnome
+rss	General	RSS News Feeds
+scavenge	Graveyard Specials	Scavenger
+scry	Village	Scrying Pool
+sethsong	Inn	Seth the Bard's Songs
+smith	Forest Specials	Smiythe the Smith
+snowbank	Village	Snow Bank
+snowbuild	Village	Snowman Building Contest
+soulgem	Graveyard Specials	Soul Gems
+spa	Village	Trollish Spa
+specialtydarkarts	Specialties	Specialty - Dark Arts
+specialtymysticpower	Specialties	Specialty - Mystical Powers
+specialtythiefskills	Specialties	Specialty - Thieving Skills
+spookygold	Village Specials	Spooky Gold
+stafflist	Administrative	Staff List
+stattracker	Stat Display	Stat Tracker
+statue	Village	Village Statue
+staysignedin	Administrative	Stay signed in
+stocking	Christmas	Christmas Stocking
+stocks	Village	Village Stocks
+stonehenge	Forest Specials	Stonehenge
+strategyhut	Village	The Strategy Hut
+suipcontrol	Administrative	Superuser IP Access Control
+tatmonster	Forest Specials	Tattoo Monster
+thieves	Forest Specials	Lonestrider's Band (`%K`!alisiin`0 Modifications)
+threemile	Forest Specials	The Light That Lied (Three Mile Island)
+timeplayed	General	Time Played Counter
+trollbridge	Travel Specials	Troll Bridge
+tutor	Administrative	In-game tutor
+twofactorauth	Security	Two Factor Auth
+unclean	Administrative	Unclean Commentary Tracker
+villhut	Village	Villager's Hut
+weather	General	Weather
+claudeconnector

@@ -36,14 +36,14 @@ class Forest
         Navigation::add('Heal');
         Navigation::add('H?Healer\'s Hut', 'healer.php');
         Navigation::add('Fight');
-        Navigation::add('L?Look for Something to Kill', 'forest.php?op=search');
+        Navigation::add('E?Enter a Room', 'forest.php?op=search');
         if ($session['user']['level'] > 1) {
-            Navigation::add('S?Go Slumming', 'forest.php?op=search&type=slum');
+            Navigation::add('S?Patrol the Safe Areas', 'forest.php?op=search&type=slum');
         }
-        Navigation::add('T?Go Thrillseeking', 'forest.php?op=search&type=thrill');
+        Navigation::add('T?Take on the Controlled Area', 'forest.php?op=search&type=thrill');
         if ($settings->getSetting('suicide', 0)) {
             if ($settings->getSetting('suicidedk', 10) <= $session['user']['dragonkills']) {
-                Navigation::add("*?Search `\$Suicidally`0", 'forest.php?op=search&type=suicide');
+                Navigation::add("*?Enter the Reactor Hall `\$Suicidally`0", 'forest.php?op=search&type=suicide');
             }
         }
         Navigation::add('Other');
@@ -61,11 +61,12 @@ class Forest
             }
         }
         if (!$noshowmessage) {
-            $output->output('`c`7`bThe Forest`b`0`c');
-            $output->output('The Forest, home to evil creatures and evildoers of all sorts.`n`n');
-            $output->output('The thick foliage of the forest restricts your view to only a few yards in most places.');
-            $output->output('The paths would be imperceptible except for your trained eye.');
-            $output->output('You move as silently as a soft breeze across the thick moss covering the ground, wary to avoid stepping on a twig or any of the numerous pieces of bleached bone that populate the forest floor, lest you betray your presence to one of the vile beasts that wander the forest.`n');
+            // OKG: the forest is the decommissioned O1 plant.
+            $output->output('`c`7`bOKG O1`b`0`c');
+            $output->output('O1, the oldest reactor at OKG, shut down for good and now being taken apart one piece at a time. Nobody is supposed to be in here after the shift ends.`n`n');
+            $output->output('Half-cut pipes hang from the ceiling, hazard tape flutters in the draught from the ventilation, and the emergency lighting paints everything a sickly yellow.');
+            $output->output('Things have moved in since the workers went home: things that hum, things that glow, and things that file reports.');
+            $output->output('You move quietly between the waste containers, careful not to trip over a cable or set off a dosimeter, lest you betray your presence to whatever is lurking in the turbine hall.`n');
             HookHandler::hook('forest-desc');
         }
         HookHandler::hook('forest', []);

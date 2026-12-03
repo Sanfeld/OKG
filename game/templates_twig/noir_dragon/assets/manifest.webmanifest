@@ -1,13 +1,13 @@
 {
   "id": "/",
-  "name": "Legend of the Green Dragon",
-  "short_name": "Green Dragon",
-  "description": "Legend of the Green Dragon at lotgd.sanfeld.com",
+  "name": "OKG",
+  "short_name": "OKG",
+  "description": "OKG at okg.sanfeld.com",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#07090c",
-  "theme_color": "#07090c",
+  "background_color": "#070906",
+  "theme_color": "#070906",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

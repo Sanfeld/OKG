@@ -3,11 +3,11 @@
 declare(strict_types=1);
 
 /**
- * Game updates from GitHub releases (Sanfeld/LoGD).
+ * Game updates from GitHub releases (Sanfeld/OKG).
  *
  * The game cannot change its own files (they are read-only for the web
  * server after lock-down), so this module never installs anything itself.
- * It shows the status written by the "LoGD Updater" Windows task and leaves
+ * It shows the status written by the "OKG Updater" Windows task and leaves
  * a small request file for it: check, update, rollback or the nightly
  * auto-update switch. The task (running as SYSTEM) downloads the release,
  * checks its SHA-256, keeps the old files, installs, runs the database
@@ -34,7 +34,7 @@ function gameupdate_getmoduleinfo(): array
         'settings' => [
             'Game updates,title',
             'updatedir' => 'Updater folder (empty = <data>\\update next to the game),text|',
-            'The updater itself is the "LoGD Updater" Windows task; see updater\\README.md in the repository.,note',
+            'The updater itself is the "OKG Updater" Windows task; see updater\\README.md in the repository.,note',
         ],
     ];
 }
@@ -117,7 +117,7 @@ function gameupdate_dohook(string $hookname, array $args): array
         $buttons = [];
         $line = 'Installed: <b>' . gameupdate_h(($status['current'] ?? '') !== '' ? $status['current'] : 'unknown') . '</b>';
         if ($status === null) {
-            $line = 'The LoGD Updater has not reported in yet.';
+            $line = 'The OKG Updater has not reported in yet.';
         } elseif (!empty($status['state'])) {
             $line .= ' · <b>Working:</b> ' . gameupdate_h($status['state']);
         } elseif (!empty($status['available'])) {
@@ -175,7 +175,7 @@ function gameupdate_run(): void
                 'dorollback' => 'Going back to the previous version. It starts within a minute; press Refresh to follow it.',
             };
         } else {
-            $message = 'Could not leave the request in ' . $dir . '. Is the LoGD Updater installed?';
+            $message = 'Could not leave the request in ' . $dir . '. Is the OKG Updater installed?';
         }
     }
 
@@ -209,7 +209,7 @@ function gameupdate_run(): void
     }
 
     if ($status === null) {
-        output('`$The LoGD Updater has not reported in yet.`0`n`n');
+        output('`$The OKG Updater has not reported in yet.`0`n`n');
         rawoutput('<p>It is a Windows task on the server that does the installing (the game itself cannot change its own files). Install it once on the server, in PowerShell as Administrator:</p>');
         rawoutput('<pre>C:\\Install\\LoGD\\updater\\Install-LoGDUpdater.ps1</pre>');
         rawoutput('<p>Expected folder: <code>' . gameupdate_h($dir) . '</code></p>');
