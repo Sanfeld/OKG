@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.28
+
+- **The Navigation section always comes first.** The alphabetical sorting of the Grotto menus also sorted the "Navigation" section (Return to the Grotto, back to the village) in among the categories, under N. It now always stays at the top, on every page and with any menu sorting.
+
 ## 2026.12.27
 
 - **No more getting stuck on staff pages on a computer.** On Manage Modules and the other Grotto pages, the desktop menu listed every module category first and put "Return to the Grotto" and the way back to the village at the very bottom. They are now at the top of the menu (and of the pull-out menu).
