@@ -5,6 +5,19 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.31
+
+- **Clean up unused modules: `okg\Tidy-Modules.ps1`.** Run on the server as
+  administrator. It backs up the whole modules folder and the database to
+  `C:\inetpub\okg\module-archive\<date>\`, switches on the work skills
+  (Cutting, Safety, Rigging), uninstalls every module that is not active
+  (OKG's own modules stay), and moves the unused files out of the game.
+- The module tool (`bin\legacy-modules`) can now uninstall
+  (`uninstall <module>`, inactive modules only).
+- Modules the game shipped but OKG does not use (the fantasy races and
+  specialties, cities, captchas, examples...) are no longer in the release;
+  they are kept in the repository under `okg/module-archive/`.
+
 ## 2026.12.30
 
 - **Work skills instead of Dark Arts, Thieving Skills and Mystical Powers.**
