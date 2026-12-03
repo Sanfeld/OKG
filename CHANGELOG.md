@@ -5,6 +5,14 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.25
+
+- **The phone's bottom bar speaks OKG.** Simpevarp shows **O1** (with a
+  radiation symbol instead of the tree), **Fund**, **Inn**, **Biltema** and
+  Places; the way back is **Simpevarp** or **O1**; the final boss button is
+  **O3**; the dead see **Clab**; the shops are titled Biltema and PPE Room.
+- "Nearby some villagers talk" is now "Nearby some colleagues talk".
+
 ## 2026.12.24
 
 - **One town for now: Simpevarp, no travel.** The plant module has a new

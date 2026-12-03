@@ -34,7 +34,7 @@
         heal: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9.5v5M9.5 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
         dragon: '<path d="M4 15c3-1 4-4 4-7 2 1 3 3 3 5 1-2 3-3 5-3-1 1-1 3 0 4 1.5 1.5 4 1 4 1-1 3-4 5-8 5-4 0-6-2-8-5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
         village: '<path d="M4 20V10l5-4 5 4v10M14 20v-7l3-2.5 3 2.5v7M3 20h18M8 20v-4h2v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
-        forest: '<path d="M12 3 6 11h3l-4 6h14l-4-6h3l-6-8Zm0 14v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+        forest: '<circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M16.8 20.2A9.5 9.5 0 0 1 7.3 20.2L10.4 14.8A3.2 3.2 0 0 0 13.6 14.8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M2.5 12.0A9.5 9.5 0 0 1 7.2 3.8L10.4 9.2A3.2 3.2 0 0 0 8.8 12.0Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M16.8 3.8A9.5 9.5 0 0 1 21.5 12.0L15.2 12.0A3.2 3.2 0 0 0 13.6 9.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
         back: '<path d="M10 6 4 12l6 6M4.5 12H20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>',
         more: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
         bag: '<path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
@@ -117,11 +117,11 @@
 
     function backButton(it) {
         var plain = !it.q.get('op');
-        if (it.page === 'village.php' && plain) { return { it: it, label: 'Village', icon: 'village', kind: 'back' }; }
-        if (it.page === 'forest.php' && plain) { return { it: it, label: 'Forest', icon: 'forest', kind: 'back' }; }
+        if (it.page === 'village.php' && plain) { return { it: it, label: 'Simpevarp', icon: 'village', kind: 'back' }; }
+        if (it.page === 'forest.php' && plain) { return { it: it, label: 'O1', icon: 'forest', kind: 'back' }; }
         if (it.page === 'news.php') { return { it: it, label: 'News', icon: 'back', kind: 'back' }; }
-        if (it.page === 'graveyard.php' && plain) { return { it: it, label: 'Graveyard', icon: 'back', kind: 'back' }; }
-        if (it.page === 'shades.php' && plain) { return { it: it, label: 'Shades', icon: 'back', kind: 'back' }; }
+        if (it.page === 'graveyard.php' && plain) { return { it: it, label: 'Clab', icon: 'back', kind: 'back' }; }
+        if (it.page === 'shades.php' && plain) { return { it: it, label: 'Clab', icon: 'back', kind: 'back' }; }
         return { it: it, label: 'Back', icon: 'back', kind: 'back' };
     }
 
@@ -226,7 +226,7 @@
                 var base = it.page === 'graveyard.php' ? 'Torment' : 'Hunt';
                 buttons.push({ it: it, label: type ? (names[type] || type) : base, icon: type ? null : 'hunt', kind: type ? 'quiet' : 'primary', order: type ? 2 : 1 });
             } else if (it.page === 'forest.php' && op === 'dragon') {
-                buttons.push({ it: it, label: 'Dragon', icon: 'dragon', kind: 'gold', order: 4 });
+                buttons.push({ it: it, label: 'O3', icon: 'dragon', kind: 'gold', order: 4 });
             } else if (it.page === 'healer.php' && !op) {
                 buttons.push({ it: it, label: 'Heal', icon: 'heal', kind: 'heal', order: 3 });
             }
@@ -253,7 +253,7 @@
     function shopPlan(items, cur) {
         var wares = contentWares(cur);
         if (!wares.length) { return null; }
-        var shopName = { 'weapons.php': 'Weapons', 'armor.php': 'Armour' }[cur.page] || 'Wares';
+        var shopName = { 'weapons.php': 'Biltema', 'armor.php': 'PPE Room' }[cur.page] || 'Wares';
         var buttons = [{ sheet: wares, label: 'Buy', title: shopName, icon: 'bag', kind: 'primary' }];
         var local = items.filter(function (it) { return samePlace(it, cur) && !isBack(it) && !isStaff(it); });
         buttons = buttons.concat(localButtons(local, 2));
@@ -272,7 +272,7 @@
         if (all) { buttons.push({ it: all, label: 'Deposit all', kind: 'action' }); }
         var used = [dep, wit, all];
         var more = items.filter(function (it) { return used.indexOf(it) < 0 && !isBack(it) && it.heading && !isStaff(it); });
-        if (more.length) { buttons.push({ sheet: more, label: 'More', title: 'Bank', icon: 'more', kind: 'quiet' }); }
+        if (more.length) { buttons.push({ sheet: more, label: 'More', title: 'Waste Fund', icon: 'more', kind: 'quiet' }); }
         return { mode: 'bank', buttons: buttons.concat(backs(items, cur)) };
     }
 
@@ -292,14 +292,14 @@
         if (cur.page !== 'shades.php') { return null; }
         var buttons = [];
         var grave = byHref(items, 'graveyard.php', '');
-        if (grave) { buttons.push({ it: grave, label: 'Graveyard', icon: 'fight', kind: 'primary' }); }
+        if (grave) { buttons.push({ it: grave, label: 'Clab', icon: 'fight', kind: 'primary' }); }
         var haunt = find(items, function (it) { return /haunt/i.test(it.label); });
         if (haunt) { buttons.push({ it: haunt, label: 'Haunt', kind: 'action' }); }
         var more = items.filter(function (it) {
             return it !== grave && it !== haunt && it.page !== 'news.php' && !isLogout(it) && !isStaff(it) &&
                 !/^(other|forums?)$/i.test(it.heading) && !/^https?:/i.test(it.a.getAttribute('href'));
         });
-        if (more.length) { buttons.push({ sheet: more, label: 'More', title: 'Land of the Shades', icon: 'more', kind: 'quiet' }); }
+        if (more.length) { buttons.push({ sheet: more, label: 'More', title: 'Clab', icon: 'more', kind: 'quiet' }); }
         var news = byHref(items, 'news.php');
         if (news) { buttons.push(backButton(news)); }
         return { mode: 'shades', buttons: buttons };
@@ -323,8 +323,8 @@
         });
         if (!buttons.length) {
             var forest = byHref(items, 'forest.php', '');
-            if (forest) { buttons.push({ it: forest, label: 'Forest', icon: 'forest', kind: 'primary' }); }
-            [['healer.php', 'Healer', 'heal'], ['bank.php', 'Bank', 'coin'], ['inn.php', 'Inn', null], ['weapons.php', 'Weapons', null]].forEach(function (d) {
+            if (forest) { buttons.push({ it: forest, label: 'O1', icon: 'forest', kind: 'primary' }); }
+            [['healer.php', 'Health', 'heal'], ['bank.php', 'Fund', 'coin'], ['inn.php', 'Inn', null], ['weapons.php', 'Biltema', null]].forEach(function (d) {
                 var it = byHref(items, d[0]);
                 if (it && buttons.length < 4) { buttons.push({ it: it, label: d[1], icon: d[2], kind: 'action' }); }
             });
@@ -361,7 +361,7 @@
         var village = find(items, function (it) { return it.page === 'village.php' && !it.q.get('op'); });
         var buttons = [];
         if (grotto && cur.page !== 'superuser.php') { buttons.push({ it: grotto, label: 'Grotto', icon: 'back', kind: 'back' }); }
-        if (village) { buttons.push({ it: village, label: 'Village', icon: 'village', kind: 'back' }); }
+        if (village) { buttons.push({ it: village, label: 'Simpevarp', icon: 'village', kind: 'back' }); }
         buttons.push({ places: true, label: 'Menu', icon: 'places', kind: 'quiet' });
         return { mode: 'admin', buttons: buttons };
     }

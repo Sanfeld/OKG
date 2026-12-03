@@ -25,6 +25,7 @@ return [
     "`@`c`b%s Square`b`cThe village of %s hustles and bustles.  No one really notices that you're standing there.  You see various shops and businesses along main street.  There is a curious looking rock to one side.  On every side the village is surrounded by deep dark forest.`n`n"
         => "`@`c`b%s, the Village by the Plant`b`cSimpevarp was a fishing village once. Then the power company bought it, and %s became the place where the plant's people park, eat and change clothes. Red wooden houses line the road down to the harbour. Beyond the fence the three reactor buildings rise over the pines: O1 and O2, being taken apart piece by piece, and O3, still humming. Crews in dark blue helmets come and go through the gate at every shift change.`n`n",
     "%s Square" => "%s, the Village by the Plant",
+    "`n`%`@Nearby some villagers talk:`n" => "`n`%`@Nearby some colleagues talk:`n",
 
     // ---- M/S Sigrid (travel between the towns) ----
     "`%Travelling the world can be a dangerous occupation."
