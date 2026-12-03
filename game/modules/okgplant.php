@@ -242,6 +242,8 @@ function okgplant_install(): bool
 {
     module_addhook('forest-desc');
     module_addhook('creatureencounter');
+    module_addhook('weaponstext');
+    module_addhook('villagetext');
     $table = Database::prefix('creatures');
     foreach (okgplant_components() as $level => $list) {
         foreach ($list as [$name, $weapon, $lose, $win]) {
@@ -293,6 +295,30 @@ function okgplant_dohook(string $hookname, array $args): array
             $level = max(1, min(16, (int) $session['user']['level']));
             [$room, $desc] = okgplant_rooms()[$level];
             output("`n`^Today you and your crew, dark blue helmets on, are working in %s.`0 `7%s`0`n", $room, $desc);
+            break;
+
+        case 'villagetext':
+            if (($args['weaponshop'] ?? '') === "MightyE's Weaponry") {
+                $args['weaponshop'] = 'Biltema (tool store)';
+            }
+            break;
+
+        case 'weaponstext':
+            // The tool store at the plant, which everyone calls Biltema.
+            $args['title'] = 'Biltema';
+            $args['desc'] = [
+                "`7The tool store sits at the end of the corridor behind a steel cage door. It has a proper name on a sign nobody reads; everyone calls it `^Biltema`7, because it has a bit of everything and you always leave with one more thing than you came for.`n`n",
+                "`!Janne`7 runs the counter. He has handed out tools since O1 still made power, and he knows exactly who never brings anything back. A thermos of coffee and half a hot dog sit next to the sign-out book.`n`n",
+                "`!Janne`7 looks up from the book and pushes his glasses up his nose.",
+            ];
+            $args['tradein'] = [
+                "`7You lean on the counter and look at the shelves as if you knew what half of these do.",
+                ["`!Janne`7 says, \"`#I'll give you `^%s`# for your `5%s`#. Pick what you want from the shelf and sign the book.`7\"`n`n", $args['tradein'][1][1] ?? 0, $args['tradein'][1][2] ?? ''],
+            ];
+            $args['nosuchweapon'] = "`!Janne`7 looks at you, then at the empty hook you are pointing at. \"`#That one's out on a job in the drywell. Pick something that's actually here.`7\"";
+            $args['tryagain'] = 'Pick another tool';
+            $args['notenoughgold'] = "You reach for the `5%s`7 while `!Janne`7 is busy with the coffee. You get as far as the cage door before it clicks shut in front of you. `!Janne`7 doesn't even look up. \"`#Sign the book first. And you can't afford that one.`7\" You put it back and leave, ears burning.";
+            $args['payweapon'] = "`!Janne`7 takes your `5%s`7, checks it for contamination tape, and hangs it back on the wall.`n`nIn return he slides a `5%s`7 across the counter. You sign the book. \"`#Bring it back in one piece,`7\" he says, the way he says it to everyone.";
             break;
 
         case 'creatureencounter':
