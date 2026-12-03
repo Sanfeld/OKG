@@ -536,6 +536,7 @@ class Nav
             self::navSort($sectionOrder, $subOrder, $itemOrder);
         }
         self::movePinnedLast();
+        self::moveNavigationFirst();
         foreach (self::$sections as $key => $section) {
             $tkey = $key;
             $navbanner = '';
@@ -1016,6 +1017,22 @@ class Nav
     }
 
     /** Move the pinned sections to the end, in the order they were pinned. */
+    /**
+     * The "Navigation" section (the way back: Return to the Grotto, to the
+     * village) always comes first, also when the sections are sorted
+     * alphabetically, so nobody has to hunt for the way out.
+     */
+    private static function moveNavigationFirst(): void
+    {
+        foreach (array_keys(self::$sections) as $key) {
+            $plain = strtolower(trim((string) preg_replace('/`./', '', (string) $key)));
+            if ($plain === 'navigation') {
+                self::$sections = [$key => self::$sections[$key]] + self::$sections;
+                return;
+            }
+        }
+    }
+
     private static function movePinnedLast(): void
     {
         foreach (array_keys(self::$pinnedLast) as $key) {
