@@ -1,0 +1,249 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * OKG plant: the fighting area is the decommissioned reactor O1.
+ *
+ *  - Rooms: every level works in a part of O1, from the admin building at
+ *    level 1 to the reactor pressure vessel at level 15. The O1 page says
+ *    where you are working today.
+ *  - Components: installing the module adds plant systems and components as
+ *    creatures (category "O1 system", three per level) and takes the game's
+ *    fantasy creatures out of the plant (In forest: off; uninstalling puts
+ *    them back). The "Nuclear" creatures stay in.
+ *  - Surveys: before each fight the component is surveyed and gets a
+ *    contamination level, low, medium or high. Deeper rooms run hotter.
+ *    Hotter pieces fight harder and pay more. The level is kept on the
+ *    creature (okg_contamination) for sorting the boxes after the fight.
+ */
+
+use Lotgd\MySQL\Database;
+use Lotgd\Util\ScriptName;
+
+const OKGPLANT_CATEGORY = 'O1 system';
+const OKGPLANT_AUTHOR = 'OKG plant';
+
+function okgplant_getmoduleinfo(): array
+{
+    return [
+        'name' => 'OKG plant (O1 rooms and surveys)',
+        'version' => '1.0',
+        'author' => 'Sanfeld',
+        'category' => 'Forest',
+        'download' => '',
+        'settings' => [
+            'OKG plant,title',
+            'plantonly' => 'Only plant creatures in O1 (fantasy creatures out of the forest)?,bool|1',
+            'medium' => 'Medium contamination: extra strength and pay in %,range,0,100,5|15',
+            'high' => 'High contamination: extra strength and pay in %,range,0,200,5|40',
+        ],
+    ];
+}
+
+/** The room of O1 for each level. */
+function okgplant_rooms(): array
+{
+    return [
+        1 => ['the admin building', 'Corridors of offices, empty desks and procedures nobody has revised since 2017.'],
+        2 => ['the mechanical workshops', 'Workbenches, tool cages and a smell of cutting oil that never quite leaves.'],
+        3 => ['the outer turbine hall', 'A vast, echoing hall. Most of the turbine is already gone; the crane rails remain.'],
+        4 => ['the condenser pit', 'Down among the condensers, where seawater once cooled the steam.'],
+        5 => ['the feedwater system', 'Pumps, preheaters and pipe runs that once fed water to the reactor.'],
+        6 => ['the pump rooms', 'Low ceilings, big pumps, and flanges with far too many bolts.'],
+        7 => ['the waste building', 'Evaporators, resin tanks and drums: where the plant once cleaned up after itself.'],
+        8 => ['the reactor building, ground floor', 'Cable trays, instrument racks and ventilation ducts, layer on layer.'],
+        9 => ['the drywell', 'Inside the containment. Insulated pipes in every direction and very little room to swing a saw.'],
+        10 => ['the condensation pool', 'The big pool below the drywell, drained now, with blowdown pipes reaching down into it.'],
+        11 => ['the main steam lines', 'The steam lines from the reactor to the turbine, and the valves that guarded them.'],
+        12 => ['the recirculation system', 'Pumps and loops that once drove water through the core.'],
+        13 => ['the reactor hall', 'The fuel pool, the fuel handling machine and the big crane above the reactor.'],
+        14 => ['the reactor internals', 'Steam separators, the core shroud and guide tubes, lifted out under water.'],
+        15 => ['the reactor pressure vessel', 'The heart of O1. Everything else was the way here.'],
+        16 => ['the biological shield', 'The concrete that kept the reactor in. Some of it still remembers.'],
+    ];
+}
+
+/** level => [[name, weapon, when it is cut up, when it beats you], ...] */
+function okgplant_components(): array
+{
+    return [
+        1 => [
+            ['Filing Cabinet of Procedures', 'Revision 14 of everything', 'You empty it into a recycling box. Nobody will miss Revision 14.', 'Buried under procedures. Somebody will find you at the next audit.'],
+            ['Abandoned Office Chair', 'Squeaking wheels', 'Cut, flattened, boxed. The squeak goes quiet at last.', 'It rolled into you at exactly the wrong moment.'],
+            ['Forgotten Coffee Machine', 'Thirty years of scale', 'You box it with honours. It kept O1 running longer than anyone.', 'Death by descaling solution. Nobody ever read the label.'],
+        ],
+        2 => [
+            ['Seized Bench Vise', 'Jaws of rust', 'It finally lets go. It goes in the clean scrap box.', 'You are held firmly in place. Forever.'],
+            ['Tangle of Welding Cables', 'Knots no one can undo', 'You cut through the knot. Alexander the Great would be proud.', 'You tripped over it. Everyone does.'],
+            ['Old Lathe', 'Spinning chuck', 'Cut into four tidy pieces. The chuck goes in a box of its own.', 'Never wear loose sleeves near a lathe. Now you know why.'],
+        ],
+        3 => [
+            ['Lube Oil Tank', 'Slippery floor', 'Drained, cut and boxed. The floor will still be slippery next year.', 'You slipped. Nobody laughed. Well, one person laughed.'],
+            ['Crane Rail Section', 'Twelve metres of steel', 'You cut it into lengths that fit in the box. Exactly.', 'It was heavier than the lifting plan said.'],
+            ['Rusted Handrail', 'Flaking paint of unknown vintage', 'Sampled, cut and boxed. The paint goes to the lab.', 'The paint sample came back. So did you, on a stretcher.'],
+        ],
+        4 => [
+            ['Condenser Tube Bundle', 'Ten thousand thin tubes', 'Cut by the thousand. You will dream about tubes tonight.', 'The tubes won. There were simply too many of them.'],
+            ['Low-Pressure Turbine Casing', 'Enormous steel shell', 'Segmented and boxed. The crane operator gives you a thumbs up.', 'The casing came down a little earlier than planned.'],
+            ['Seawater Inlet Pipe', 'Barnacles and mussels', 'Scraped, cut and boxed. The mussels stay in the Baltic.', 'Defeated by mussels. It happens to the best of us.'],
+        ],
+        5 => [
+            ['Feedwater Pump', 'Grinding impeller', 'Unbolted, lifted out and boxed. It pumped for forty years.', 'It still had one last push left in it.'],
+            ['Feedwater Preheater', 'Hidden hot spots', 'Surveyed twice, cut once. Boxed.', 'The hot spot was right where the drawing said it was not.'],
+            ['Stubborn Feedwater Valve', 'Frozen spindle', 'You cut the valve body around the spindle. Problem solved.', 'It would not open. Neither will your eyes, for a while.'],
+        ],
+        6 => [
+            ['Cooling Water Pump', 'Vibrating bulk', 'Lifted, cut and boxed. The vibration stops forever.', 'You felt it shake. Then you felt nothing.'],
+            ['Flange With Forty-Eight Bolts', 'Bolt number forty-seven', 'All forty-eight bolts out. Forty-seven of them fought you.', 'Bolt forty-seven snapped. So did your patience.'],
+            ['Floor Drain Tank', 'Sludge of uncertain origin', 'Emptied, rinsed, cut and boxed. Nobody asks what the sludge was.', 'You looked too closely at the sludge.'],
+        ],
+        7 => [
+            ['Evaporator', 'Concentrated residues', 'Decontaminated as far as it will go, then boxed for the mountain.', 'The residues were more concentrated than you were.'],
+            ['Resin Tank', 'Spent ion exchange resin', 'The resin goes in its own container. The tank goes in yours.', 'The resin exchanged your ions for something much worse.'],
+            ['Waste Drum Conveyor', 'Endless rollers', 'Cut into sections and boxed. It carried drums for decades.', 'You were carried away. Literally.'],
+        ],
+        8 => [
+            ['Cable Tray Jungle', 'Forty years of extra cables', 'You cut through layer after layer. Every cable was "still in use".', 'Lost in the cable trays. Search and rescue has been notified.'],
+            ['Instrument Rack', 'Blinking lights that mean nothing', 'Every card pulled, every rack cut. Boxed.', 'One lamp was still lit. You trusted it. Never trust the lamp.'],
+            ['Ventilation Duct', 'Dust from 1972', 'Sealed, cut and boxed. The dust goes with it.', 'You breathed in some history.'],
+        ],
+        9 => [
+            ['Insulated Pipe Run', 'Mineral wool', 'Insulation off, pipe cut, everything boxed separately.', 'Barsebäck sends its regards.'],
+            ['Pipe Snubber', 'Sudden lock-up', 'It locks one last time. You cut it free.', 'It held the pipe in an earthquake. It held you even better.'],
+            ['Drywell Hatch', 'Two tonnes of steel door', 'Cut from its hinges and boxed. The drywell is open for good.', 'The hatch closed. You were on the wrong side.'],
+        ],
+        10 => [
+            ['Blowdown Pipe', 'Stale air from below', 'Cut into sections and lifted out of the pool.', 'You went down to check. You are still down there.'],
+            ['Pool Strainer', 'Clogged mesh', 'Strainer out, mesh boxed, lesson learned.', 'Clogged. Like the strainers at Barsebäck, and now you.'],
+            ['Sludge Layer', 'Decades of settling', 'Vacuumed up into drums. The pool floor sees daylight.', 'You sank into the sludge, slowly.'],
+        ],
+        11 => [
+            ['Main Steam Isolation Valve', 'Spring-loaded slam', 'It slams shut one last time. Then you cut it up.', 'It closed in three seconds, just like the tech spec said.'],
+            ['Safety Relief Valve', 'Sudden blast', 'Removed, cut and boxed. It will never pop again.', 'It opened. You were standing in front of the outlet.'],
+            ['Steam Line Elbow', 'Thick-walled steel', 'The thickest cut of the week. Boxed.', 'Your saw blade gave up before the elbow did.'],
+        ],
+        12 => [
+            ['Recirculation Pump', 'Hot motor housing', 'Lifted out with the big crane and boxed in pieces.', 'It circulated you, along with everything else.'],
+            ['Pump Seal Housing', 'Leaking seal', 'Cut out and wrapped twice before boxing.', 'The seal leaked. Onto you.'],
+            ['Reactor Water Cleanup Filter', 'Concentrated crud', 'Filter and housing go straight to the mountain.', 'It cleaned the reactor water for forty years. Now it cleaned you out.'],
+        ],
+        13 => [
+            ['Fuel Pool Rack', 'Neutron-absorbing plates', 'Cut under water and boxed for the mountain.', 'You leaned too far over the pool.'],
+            ['Fuel Handling Machine', 'Mechanical grab', 'Dismantled piece by piece. The grab goes last.', 'It grabbed. It does not let go.'],
+            ['Reactor Hall Crane Hook', 'Swinging tonnes', 'Lowered one last time, cut and boxed.', 'The hook swung. You did not duck.'],
+        ],
+        14 => [
+            ['Steam Separator', 'Dense steel stack', 'Cut under water, remotely, and boxed for the mountain.', 'Too hot to go near. You went near.'],
+            ['Core Shroud Section', 'Activated steel', 'Segmented under water. Every piece goes to the mountain.', 'Activated steel does not forgive.'],
+            ['Control Rod Guide Tube', 'Long thin menace', 'Cut into lengths and boxed. Mountain-bound.', 'It guided the control rods for decades. It guided you to Clab.'],
+        ],
+        15 => [
+            ['Reactor Vessel Head', 'Domed steel lid', 'Lifted, cut and boxed. The vessel is open.', 'The lid came off. Then it came down.'],
+            ['Control Rod Drive Housing', 'Bristling tubes below the vessel', 'One hundred and more tubes, cut one by one.', 'You counted them wrong. One was still hot.'],
+        ],
+        16 => [
+            ['Activated Concrete Wall', 'Embedded rebar', 'Chipped, cut and loaded into the last boxes. The shield is gone.', 'The concrete held. It always does.'],
+            ['Biological Shield Plug', 'Hundreds of tonnes', 'Wire-sawed into blocks and boxed.', 'It was built to stop everything. It stopped you.'],
+        ],
+    ];
+}
+
+/** Standard strength per level: [hp, attack, defense, exp, gold] (as the game's own creatures). */
+function okgplant_stats(int $level): array
+{
+    $t = [
+        1 => [10, 1, 1, 14, 36], 2 => [21, 3, 3, 24, 97], 3 => [32, 5, 4, 34, 148], 4 => [43, 7, 6, 45, 162],
+        5 => [53, 9, 7, 55, 198], 6 => [64, 11, 8, 66, 234], 7 => [74, 13, 10, 77, 268], 8 => [84, 15, 11, 89, 302],
+        9 => [94, 17, 13, 101, 336], 10 => [105, 19, 14, 114, 369], 11 => [115, 21, 15, 127, 402], 12 => [125, 23, 17, 141, 435],
+        13 => [135, 25, 18, 156, 467], 14 => [145, 27, 20, 172, 499], 15 => [155, 29, 21, 189, 531], 16 => [166, 31, 22, 207, 563],
+    ];
+    return $t[$level] ?? $t[1];
+}
+
+function okgplant_install(): bool
+{
+    module_addhook('forest-desc');
+    module_addhook('creatureencounter');
+    $table = Database::prefix('creatures');
+    foreach (okgplant_components() as $level => $list) {
+        foreach ($list as [$name, $weapon, $lose, $win]) {
+            $exists = Database::fetchAssoc(Database::query("SELECT creatureid FROM $table WHERE creaturename='" . Database::escape($name) . "' LIMIT 1"));
+            if ($exists) {
+                continue;
+            }
+            [$hp, $att, $def, $exp, $gold] = okgplant_stats($level);
+            Database::query("INSERT INTO $table (creaturename, creaturecategory, creaturelevel, creatureweapon, creaturelose, creaturewin,"
+                . " creaturegold, creatureexp, oldcreatureexp, creaturehealth, creatureattack, creaturedefense, creatureaiscript, createdby, forest, graveyard) VALUES ("
+                . "'" . Database::escape($name) . "', '" . OKGPLANT_CATEGORY . "', $level, '" . Database::escape($weapon) . "', '"
+                . Database::escape($lose) . "', '" . Database::escape($win) . "', $gold, $exp, $exp, $hp, $att, $def, '', '" . OKGPLANT_AUTHOR . "', 1, 0)");
+        }
+    }
+    okgplant_plantonly((bool) get_module_setting('plantonly', 'okgplant') || get_module_setting('plantonly', 'okgplant') === null);
+    return true;
+}
+
+function okgplant_uninstall(): bool
+{
+    okgplant_plantonly(false);
+    Database::query("DELETE FROM " . Database::prefix('creatures') . " WHERE createdby='" . OKGPLANT_AUTHOR . "'");
+    return true;
+}
+
+/**
+ * Takes the fantasy creatures out of the plant (and remembers which), or
+ * puts them back. Plant, nuclear and "Any level" creatures are never touched.
+ */
+function okgplant_plantonly(bool $on): void
+{
+    $table = Database::prefix('creatures');
+    $ours = "'" . OKGPLANT_CATEGORY . "','Nuclear','Any level'";
+    if ($on) {
+        Database::query("UPDATE $table SET forest = 0, createdby = CONCAT(COALESCE(createdby, ''), ' [okg-out]')"
+            . " WHERE forest = 1 AND (creaturecategory IS NULL OR creaturecategory NOT IN ($ours)) AND COALESCE(createdby, '') NOT LIKE '%[okg-out]'");
+    } else {
+        Database::query("UPDATE $table SET forest = 1, createdby = REPLACE(createdby, ' [okg-out]', '') WHERE createdby LIKE '%[okg-out]'");
+    }
+}
+
+function okgplant_dohook(string $hookname, array $args): array
+{
+    global $session;
+    switch ($hookname) {
+        case 'forest-desc':
+            $level = max(1, min(16, (int) $session['user']['level']));
+            [$room, $desc] = okgplant_rooms()[$level];
+            output("`n`^Today your crew is working in %s.`0 `7%s`0`n", $room, $desc);
+            break;
+
+        case 'creatureencounter':
+            if (ScriptName::current() !== 'forest' || isset($args['okg_contamination'])) {
+                break;
+            }
+            // Deeper rooms run hotter: the chance of medium and high rises with the level.
+            $level = max(1, min(16, (int) ($args['creaturelevel'] ?? $session['user']['level'])));
+            $roll = mt_rand(1, 100);
+            $high = (int) round(5 + $level * 3.5);      // 8% at level 1, ~57% at 15
+            $medium = (int) round(20 + $level * 1.5);   // 22% .. 43%
+            $c = $roll <= $high ? 'high' : ($roll <= $high + $medium ? 'medium' : 'low');
+            $bonus = $c === 'high' ? (int) get_module_setting('high') : ($c === 'medium' ? (int) get_module_setting('medium') : 0);
+            if ($bonus > 0) {
+                $f = 1 + $bonus / 100;
+                foreach (['creaturehealth', 'creatureattack', 'creaturedefense', 'creatureexp', 'creaturegold'] as $k) {
+                    if (isset($args[$k])) {
+                        $args[$k] = (int) round((float) $args[$k] * $f);
+                    }
+                }
+            }
+            $args['okg_contamination'] = $c;
+            $reading = [
+                'low' => ['`@LOW`0', 'just above background', 'Gloves and a dust mask will do.'],
+                'medium' => ['`^MEDIUM`0', 'clearly above background', 'Full protective gear, and keep the cut short.'],
+                'high' => ['`$HIGH`0', 'far above background', 'Hot. Every minute here counts against your dose.'],
+            ][$c];
+            output("`7You survey `&%s`7 before cutting: the readings are %s. Contamination: %s. `7%s`0`n`n",
+                (string) ($args['creaturename'] ?? 'it'), $reading[1], $reading[0], $reading[2]);
+            break;
+    }
+    return $args;
+}

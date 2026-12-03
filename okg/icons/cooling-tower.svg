@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Cooling tower">
+  <defs>
+    <linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#9aa3a0"/><stop offset=".45" stop-color="#e4e8e6"/><stop offset="1" stop-color="#7d8683"/></linearGradient>
+  </defs>
+  <g fill="#e9ecea" opacity=".92">
+    <circle cx="230" cy="118" r="52"/><circle cx="290" cy="96" r="60"/><circle cx="345" cy="128" r="44"/>
+    <circle cx="262" cy="150" r="46"/><circle cx="318" cy="160" r="36"/><circle cx="380" cy="86" r="30"/><circle cx="410" cy="60" r="20"/>
+  </g>
+  <path d="M168,190 L344,190 C318,260 314,330 360,470 L152,470 C198,330 194,260 168,190 Z" fill="url(#tw)" stroke="#2b3130" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M174,206 L338,206" stroke="#2b3130" stroke-width="6" opacity=".5"/>
+  <rect x="100" y="466" width="312" height="16" rx="6" fill="#2b3130"/>
+</svg>

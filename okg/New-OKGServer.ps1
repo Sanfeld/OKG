@@ -141,6 +141,8 @@ try {
     if ($has.ContainsKey('stones')) { $sql.Add('UPDATE stones SET owner = 0 WHERE owner NOT IN (SELECT acctid FROM accounts);') }
     # The game's own address.
     $sql.Add("UPDATE settings SET value = 'https://$HostName/' WHERE setting = 'serverurl';")
+    $sql.Add("REPLACE INTO settings (setting, value) VALUES ('gamename', 'OKG'), ('villagename', 'Simpevarp');")
+    $sql.Add("UPDATE accounts SET location = 'Simpevarp' WHERE location = 'Degolburg';")
     Invoke-Sql $OkgDb ($sql -join "`n") | Out-Null
     $staff = Invoke-Sql $OkgDb 'SELECT COUNT(*) FROM accounts;'
     Write-Ok "Players removed; $staff staff account(s) kept"

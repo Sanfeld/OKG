@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mushroom cloud">
+  <defs>
+    <radialGradient id="cap" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffd27a"/><stop offset=".45" stop-color="#ff8a3d"/><stop offset="1" stop-color="#7a2e1c"/></radialGradient>
+    <linearGradient id="stem" x1="0" x2="1"><stop offset="0" stop-color="#7a2e1c"/><stop offset=".5" stop-color="#e8743a"/><stop offset="1" stop-color="#7a2e1c"/></linearGradient>
+    <radialGradient id="base" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#d9a066"/><stop offset="1" stop-color="#5b2a1a"/></radialGradient>
+  </defs>
+  <path d="M222,250 C228,330 214,400 196,446 L316,446 C298,400 284,330 290,250 Z" fill="url(#stem)"/>
+  <ellipse cx="256" cy="262" rx="86" ry="16" fill="#c9643a" opacity=".8"/>
+  <g fill="url(#cap)">
+    <circle cx="256" cy="168" r="96"/><circle cx="176" cy="196" r="62"/><circle cx="336" cy="196" r="62"/>
+    <circle cx="210" cy="122" r="58"/><circle cx="302" cy="122" r="58"/><circle cx="256" cy="98" r="54"/>
+  </g>
+  <ellipse cx="256" cy="226" rx="140" ry="34" fill="#a8452a" opacity=".55"/>
+  <g fill="url(#base)">
+    <ellipse cx="256" cy="458" rx="176" ry="38"/><circle cx="150" cy="446" r="40"/><circle cx="362" cy="446" r="40"/><circle cx="256" cy="436" r="46"/>
+  </g>
+</svg>

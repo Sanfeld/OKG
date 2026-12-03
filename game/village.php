@@ -192,7 +192,7 @@ $translator->setSchema($schemas['gatenav']);
 Nav::add($texts['gatenav']);
 $translator->setSchema();
 
-Nav::add("F?Forest", "forest.php");
+Nav::add("O?OKG O1", "forest.php"); // OKG: the forest is the O1 plant
 if ((int) $settings->getSetting('pvp', 1)) {
     Nav::add("S?Slay Other Players", "pvp.php");
 }

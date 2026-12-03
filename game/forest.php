@@ -33,7 +33,7 @@ $settings = Settings::getInstance();
 Translator::getInstance()->setSchema("forest");
 
 $fight = false;
-Header::pageHeader("The Forest");
+Header::pageHeader("OKG O1");
 $dontdisplayforestmessage = Events::handleEvent("forest");
 
 $op = Http::get("op");
@@ -112,11 +112,11 @@ if ($op == "search") {
             $type = Http::get('type');
             if ($type == "slum") {
                 $nlev++;
-                $output->output("`\$You head for the section of forest you know to contain foes that you're a bit more comfortable with.`0`n");
+                $output->output("`\$You head for the cleared areas of O1, where the foes are ones you are a bit more comfortable with.`0`n");
             }
             if ($type == "thrill") {
                 $plev++;
-                $output->output("`\$You head for the section of forest which contains creatures of your nightmares, hoping to find one of them injured.`0`n");
+                $output->output("`\$You head into the controlled area of O1, where the creatures of your nightmares live, hoping to find one of them injured.`0`n");
             }
             $extrabuff = 0;
             if ($type == "suicide") {
@@ -130,7 +130,7 @@ if ($op == "search") {
                     $plev++;
                     $extrabuff = .4;
                 }
-                $output->output("`\$You head for the section of forest which contains creatures of your nightmares, looking for the biggest and baddest ones there.`0`n");
+                $output->output("`\$You head into the reactor hall, where the creatures of your nightmares live, looking for the biggest and baddest ones there.`0`n");
             }
             $multi = 1;
             $targetlevel = ($session['user']['level'] + $plev - $nlev );

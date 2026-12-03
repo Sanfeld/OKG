@@ -186,7 +186,7 @@ class Translator
             ! self::$translation_is_enabled
             || ($settings instanceof Settings && $settings->getSetting('enabletranslation', true) == false)
         ) {
-            return $indata;
+            return self::okgWords($indata);
         }
 
         if (!$namespace) {
@@ -242,8 +242,40 @@ class Translator
             } else {
                 $outdata = $indata;
             }
+            $outdata = self::okgWords($outdata);
         }
         return $outdata;
+    }
+
+    /**
+     * OKG: swap whole words from config/okg-words.php ("the forest" -> "O1").
+     * Never inside an address or a name: not before ".php", "_" or a letter,
+     * and not after "/", "=", "?", "_" or "&".
+     */
+    public static function okgWords(string|array $text): string|array
+    {
+        static $pattern = null;
+        static $map = [];
+        if ($pattern === null) {
+            $file = dirname(__DIR__, 2) . '/config/okg-words.php';
+            $map = is_file($file) ? (array) (require $file) : [];
+            uksort($map, static fn($a, $b) => strlen((string) $b) <=> strlen((string) $a));
+            $pattern = $map
+                ? '/(?<![\\w\/=?&])(' . implode('|', array_map(static fn($w) => preg_quote((string) $w, '/'), array_keys($map))) . ')(?![\\w]|\\.php)/u'
+                : '';
+        }
+        if ($pattern === '') {
+            return $text;
+        }
+        if (is_array($text)) {
+            foreach ($text as $k => $v) {
+                if (is_string($v) || is_array($v)) {
+                    $text[$k] = self::okgWords($v);
+                }
+            }
+            return $text;
+        }
+        return (string) preg_replace_callback($pattern, static fn($m) => $map[$m[1]] ?? $m[1], $text);
     }
 
     /**
