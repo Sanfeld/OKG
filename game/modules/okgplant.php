@@ -17,8 +17,10 @@ declare(strict_types=1);
  *  - Tools: the weapons become the crew's tools, from a screwdriver up to an
  *    oxy-acetylene torch, and the armor becomes safety equipment, from cotton
  *    gloves up to a Sundström powered mask (Mk II, Mk III ... in later tiers).
+ *  - Waste classes: free class, DFA, SMA, MLA (as the Waste department
+ *    sorts). After each win the pieces are sorted into a box (runmodule).
  *  - Surveys: before each fight the component is surveyed and gets a
- *    contamination level, low, medium or high. Deeper rooms run hotter.
+ *    waste class (free class, DFA, SMA, MLA). Deeper rooms run hotter.
  *    Hotter pieces fight harder and pay more. The level is kept on the
  *    creature (okg_contamination) for sorting the boxes after the fight.
  */
@@ -37,13 +39,20 @@ function okgplant_getmoduleinfo(): array
         'author' => 'Sanfeld',
         'category' => 'Forest',
         'download' => '',
+        'prefs' => [
+            'OKG plant,title',
+            'piece' => 'The last piece cut, waiting to be sorted,viewonly|',
+            'sortedright' => 'Boxes sorted right,int|0',
+            'sortedwrong' => 'Boxes sent back,int|0',
+        ],
         'settings' => [
             'OKG plant,title',
             'plantonly' => 'Only plant creatures in O1 (fantasy creatures out of the forest)?,bool|1',
-            'medium' => 'Medium contamination: extra strength and pay in %,range,0,100,5|15',
+            'dfa' => 'DFA (slightly contaminated): extra strength and pay in %,range,0,100,5|10',
+            'sma' => 'SMA (contaminated): extra strength and pay in %,range,0,100,5|25',
             'oldweapons' => 'Original weapon names (kept so uninstalling can restore them),hidden|',
             'oldarmor' => 'Original armor names (kept so uninstalling can restore them),hidden|',
-            'high' => 'High contamination: extra strength and pay in %,range,0,200,5|40',
+            'mla' => 'MLA (very contaminated): extra strength and pay in %,range,0,200,5|45',
         ],
     ];
 }
@@ -265,11 +274,121 @@ function okgplant_towns(): void
     }
 }
 
+/** The Waste department's classes, cleanest first. */
+function okgplant_classes(): array
+{
+    return [
+        'free' => [
+            'short' => 'free class', 'label' => '`@FREE CLASS`0', 'reading' => 'at background', 'advice' => 'Clean: it can go straight to recycling.',
+            'box' => 'Free class box (recycling)',
+            'carried' => ['it only ever carried seawater', 'it ran test water, nothing more', 'it carried service water, outside the controlled loops'],
+        ],
+        'dfa' => [
+            'short' => 'DFA', 'label' => '`2DFA`0', 'reading' => 'just above background', 'advice' => 'Slightly contaminated: it can be cleaned to free class.',
+            'box' => 'DFA (send for decontamination)',
+            'carried' => ['it carried condensate from the turbine side', 'it carried feedwater, one step from the reactor', 'it carried water that only passed near the controlled loops'],
+        ],
+        'sma' => [
+            'short' => 'SMA', 'label' => '`^SMA`0', 'reading' => 'clearly above background', 'advice' => 'Contaminated: every pipe and tube end must be taped shut before it goes in the box.',
+            'box' => 'SMA box (tape the ends shut)',
+            'carried' => ['it carried water from the cleanup system', 'it carried reactor water on its way to the cleanup filters', 'it drained the controlled area'],
+        ],
+        'mla' => [
+            'short' => 'MLA', 'label' => '`$MLA`0', 'reading' => 'far above background', 'advice' => 'Very contaminated: extra PPE before anyone touches it.',
+            'box' => 'MLA box (extra PPE on)',
+            'carried' => ['it carried reactor water', 'it was part of the primary loop, straight from the core', 'it carried water from the reactor pool'],
+        ],
+    ];
+}
+
+/** Pipes and tubes need their ends taped shut in SMA. */
+function okgplant_is_pipe(string $name, string $weapon): bool
+{
+    return (bool) preg_match('/pipe|tube|line|duct|elbow|valve|snubber|separator|housing|strainer/i', $name . ' ' . $weapon);
+}
+
+/** Sorting a piece: right box, a sign-off and a bonus; wrong box, the Waste department sends it back. */
+function okgplant_run(): void
+{
+    global $session;
+    $op = (string) httpget('op');
+    page_header('Waste sorting');
+    $piece = json_decode((string) get_module_pref('piece'), true);
+    set_module_pref('piece', '');
+    if ($op !== 'sort' || !is_array($piece)) {
+        output("`7There is nothing left to sort.`0`n");
+        addnav('Back');
+        addnav('Back to O1', 'forest.php');
+        page_footer();
+        return;
+    }
+    $classes = okgplant_classes();
+    $order = array_keys($classes);
+    $box = (string) httpget('box');
+    if (!isset($classes[$box])) {
+        $box = 'free';
+    }
+    $real = (string) $piece['class'];
+    $name = (string) $piece['name'];
+    $diff = array_search($box, $order, true) - array_search($real, $order, true);
+    $gold = max(1, (int) round(max(10, (int) $piece['gold']) * 0.5));
+    $exp = max(5, (int) $piece['level'] * 5);
+
+    output("`7You put the pieces of `&%s`7 in: `&%s`7.`n`n", $name, $classes[$box]['box']);
+    if ($diff === 0) {
+        $lines = [
+            'free' => "The Waste department measures the box at the gate: background only. It goes to the steel recycling.",
+            'dfa' => "The pieces go to decontamination, are blasted clean, and come back as free class. Recycled.",
+            'sma' => ($piece['pipe'] ? "You tape every pipe and tube end shut, twice, so nothing can get out. " : "") . "The SMA box is sealed, labelled and sent to the repository for short-lived waste.",
+            'mla' => "You put on the extra PPE before you touch it: double coverall, full-face mask, two pairs of gloves. The MLA box is sealed and goes into the rock for good.",
+        ];
+        output("`@%s`0`n`n", $lines[$box]);
+        output("`@The Waste department signs off your box.`0 You earn `^%s gold`0 and `#%s experience`0.`n", $gold, $exp);
+        $session['user']['gold'] += $gold;
+        $session['user']['experience'] += $exp;
+        set_module_pref('sortedright', (int) get_module_pref('sortedright') + 1);
+        debuglog("sorted $name ($real) right: +$gold gold, +$exp exp");
+    } elseif ($diff > 0) {
+        // Too careful: a cleaner piece in a dirtier box costs money and repository space.
+        $cost = min((int) $session['user']['gold'], (int) round($gold * 0.5 * $diff));
+        output("`^The Waste department measures it again: it is %s, not %s. Space in the repository costs far more than recycling, so they make you sort it again.`0`n", $classes[$real]['short'], $classes[$box]['short']);
+        if ($cost > 0) {
+            output("`^The extra handling costs you `\$%s gold`^.`0`n", $cost);
+            $session['user']['gold'] -= $cost;
+        }
+        set_module_pref('sortedwrong', (int) get_module_pref('sortedwrong') + 1);
+        debuglog("sorted $name ($real) into $box: -$cost gold");
+    } else {
+        // Not careful enough: contamination where it must not be.
+        $hp = (int) round((int) $session['user']['maxhitpoints'] * 0.08 * -$diff);
+        $lost = (int) round((int) $session['user']['experience'] * 0.02 * -$diff);
+        output("`\$The Waste department's measurement at the gate fails: there is %s material in the %s box. The whole box comes back, and radiation protection (red helmet) wants a word with you.`0`n",
+            $classes[$real]['short'], $classes[$box]['short']);
+        if ($real === 'sma' && $piece['pipe']) {
+            output("`\$Nobody taped the pipe ends shut, either.`0`n");
+        }
+        if ($real === 'mla') {
+            output("`\$And you handled MLA without the extra PPE.`0`n");
+        }
+        output("`\$You lose `^%s experience`\$ and take `^%s`\$ in dose (hit points).`0`n", $lost, $hp);
+        $session['user']['experience'] = max(0, (int) $session['user']['experience'] - $lost);
+        $session['user']['hitpoints'] = max(1, (int) $session['user']['hitpoints'] - $hp);
+        set_module_pref('sortedwrong', (int) get_module_pref('sortedwrong') + 1);
+        debuglog("sorted $name ($real) into $box: -$lost exp, -$hp hp");
+    }
+    output("`n`7Boxes sorted right: `@%s`7, sent back: `\$%s`7.`0`n", (int) get_module_pref('sortedright'), (int) get_module_pref('sortedwrong'));
+    addnav('Back');
+    addnav('Back to O1', 'forest.php');
+    addnav('Back to Simpevarp', 'village.php');
+    page_footer();
+}
+
 function okgplant_install(): bool
 {
     module_addhook('forest-desc');
     module_addhook('creatureencounter');
     module_addhook('weaponstext');
+    module_addhook('battle-victory');
     module_addhook('villagetext');
     $table = Database::prefix('creatures');
     foreach (okgplant_components() as $level => $list) {
@@ -353,13 +472,21 @@ function okgplant_dohook(string $hookname, array $args): array
             if (ScriptName::current() !== 'forest' || isset($args['okg_contamination'])) {
                 break;
             }
-            // Deeper rooms run hotter: the chance of medium and high rises with the level.
+            // Deeper rooms run hotter. Free class and DFA everywhere; SMA from the
+            // turbine hall on; MLA from the feedwater system on.
             $level = max(1, min(16, (int) ($args['creaturelevel'] ?? $session['user']['level'])));
+            $mla = max(0, ($level - 4) * 4);                   // 4% at level 5 .. 40% at 14
+            $sma = $level <= 2 ? 0 : min(35, 8 + $level * 2); // 14% at 3 .. 35%
+            $dfa = 20;
             $roll = mt_rand(1, 100);
-            $high = $level <= 2 ? 0 : (int) round(5 + $level * 3.5); // none in the admin building and workshops, ~57% at 15
-            $medium = (int) round(20 + $level * 1.5);   // 22% .. 43%
-            $c = $roll <= $high ? 'high' : ($roll <= $high + $medium ? 'medium' : 'low');
-            $bonus = $c === 'high' ? (int) get_module_setting('high') : ($c === 'medium' ? (int) get_module_setting('medium') : 0);
+            $c = $roll <= $mla ? 'mla' : ($roll <= $mla + $sma ? 'sma' : ($roll <= $mla + $sma + $dfa ? 'dfa' : 'free'));
+            $bonus = $c === 'free' ? 0 : (int) get_module_setting($c);
+            $info = okgplant_classes()[$c];
+            // MLA needs extra PPE: below a protective coverall, it hurts you more.
+            $underdressed = $c === 'mla' && (int) $session['user']['armordef'] < 11;
+            if ($underdressed) {
+                $bonus += 15;
+            }
             if ($bonus > 0) {
                 $f = 1 + $bonus / 100;
                 foreach (['creaturehealth', 'creatureattack', 'creaturedefense', 'creatureexp', 'creaturegold'] as $k) {
@@ -369,22 +496,36 @@ function okgplant_dohook(string $hookname, array $args): array
                 }
             }
             $args['okg_contamination'] = $c;
-            $reading = [
-                'low' => ['`@LOW`0', 'just above background', 'Gloves and a dust mask will do.'],
-                'medium' => ['`^MEDIUM`0', 'clearly above background', 'Full protective gear, and keep the cut short.'],
-                'high' => ['`$HIGH`0', 'far above background', 'Hot. Every minute here counts against your dose.'],
-            ][$c];
             // The VDI (black helmet) knows what each system carried; plant systems only, and not in the admin building or workshops.
             if (($args['creaturecategory'] ?? '') === OKGPLANT_CATEGORY && $level >= 3) {
-                $carried = [
-                    'low' => ['it only ever carried seawater', 'it ran test water, nothing more', 'it carried service water, outside the controlled loops'],
-                    'medium' => ['it carried condensate from the turbine side', 'it carried feedwater, one step from the reactor', 'it carried water from the cleanup system'],
-                    'high' => ['it carried reactor water', 'it was part of the primary loop, straight from the core', 'it carried water from the reactor pool'],
-                ][$c];
-                output("`7Your VDI, black helmet on, checks the system drawings: `&%s`7.`0`n", $carried[array_rand($carried)]);
+                output("`7Your VDI, black helmet on, checks the system drawings: `&%s`7.`0`n", $info['carried'][array_rand($info['carried'])]);
             }
-            output("`7You survey `&%s`7 before cutting: the readings are %s. Contamination: %s. `7%s`0`n`n",
-                (string) ($args['creaturename'] ?? 'it'), $reading[1], $reading[0], $reading[2]);
+            output("`7You survey `&%s`7 before cutting: the readings are %s. Waste class: %s. `7%s`0`n",
+                (string) ($args['creaturename'] ?? 'it'), $info['reading'], $info['label'], $info['advice']);
+            if ($underdressed) {
+                output("`\$Your %s is not enough for MLA work. Without a protective coverall or better, this one will hurt.`0`n", $session['user']['armor']);
+            }
+            output_notl('`n');
+            break;
+
+        case 'battle-victory':
+            // After a win in O1, the piece has to be sorted for the Waste department.
+            if (ScriptName::current() !== 'forest' || empty($args['okg_contamination'])) {
+                break;
+            }
+            $piece = [
+                'name' => (string) ($args['creaturename'] ?? 'the piece'),
+                'class' => (string) $args['okg_contamination'],
+                'pipe' => okgplant_is_pipe((string) ($args['creaturename'] ?? ''), (string) ($args['creatureweapon'] ?? '')),
+                'gold' => (int) ($args['creaturegold'] ?? 0),
+                'level' => (int) ($args['creaturelevel'] ?? $session['user']['level']),
+            ];
+            set_module_pref('piece', json_encode($piece));
+            output("`n`7You cut `&%s`7 into box-sized pieces. Now they have to be sorted into the right boxes, the way the Waste department wants it.`0`n", $piece['name']);
+            addnav('Sort for the Waste department');
+            foreach (okgplant_classes() as $key => $box) {
+                addnav($box['box'], 'runmodule.php?module=okgplant&op=sort&box=' . $key);
+            }
             break;
     }
     return $args;
