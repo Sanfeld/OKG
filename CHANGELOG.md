@@ -5,6 +5,27 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.26
+
+- **Jobs instead of races.** New module **OKG jobs** (Manage Modules →
+  Races): every player picks a job at the plant on their next new day, and
+  each job is good at a different part of the work:
+  - **Electrician**: isolates the power first; plant systems defend less.
+  - **Radiation Protection**: SMA and MLA pieces hit less hard, and a wrong
+    sort costs half the dose.
+  - **Logistics**: more gold from every fight.
+  - **Waste**: is shown the right box after each win, and sorting right pays
+    double.
+  - **Demolition**: two extra fights in O1 every day.
+  Installing it switches the fantasy races off. New characters start with the
+  title **New Hire**.
+- **Bring LoGD players over.** `okg\Copy-LoGDPlayers.ps1` (run on the server
+  as administrator) copies players from LoGD who are not yet in OKG. They keep
+  their login, password and name and start as New Hires in Simpevarp; their
+  LoGD characters stay as they are.
+- Setup: staff land in Simpevarp on their first login instead of the
+  "navs are corrupted" page.
+
 ## 2026.12.25
 
 - **The phone's bottom bar speaks OKG.** Simpevarp shows **O1** (with a

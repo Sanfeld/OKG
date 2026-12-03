@@ -346,6 +346,12 @@ function okgplant_run(): void
     $diff = array_search($box, $order, true) - array_search($real, $order, true);
     $gold = max(1, (int) round(max(10, (int) $piece['gold']) * 0.5));
     $exp = max(5, (int) $piece['level'] * 5);
+    $job = (string) ($session['user']['race'] ?? '');
+    if ($job === 'Waste') {
+        // The Waste department's own: sorting right pays double.
+        $gold *= 2;
+        $exp *= 2;
+    }
 
     output("`7You put the pieces of `&%s`7 in: `&%s`7.`n`n", $name, $classes[$box]['box']);
     if ($diff === 0) {
@@ -374,6 +380,9 @@ function okgplant_run(): void
     } else {
         // Not careful enough: contamination where it must not be.
         $hp = (int) round((int) $session['user']['maxhitpoints'] * 0.08 * -$diff);
+        if ($job === 'Radiation Protection') {
+            $hp = (int) round($hp / 2); // you knew to keep your distance
+        }
         $lost = (int) round((int) $session['user']['experience'] * 0.02 * -$diff);
         output("`\$The Waste department's measurement at the gate fails: there is %s material in the %s box. The whole box comes back, and radiation protection (red helmet) wants a word with you.`0`n",
             $classes[$real]['short'], $classes[$box]['short']);
@@ -594,8 +603,13 @@ function okgplant_dohook(string $hookname, array $args): array
             set_module_pref('piece', json_encode($piece));
             output("`n`7You cut `&%s`7 into box-sized pieces. Now they have to be sorted into the right boxes, the way the Waste department wants it.`0`n", $piece['name']);
             addnav('Sort for the Waste department');
+            $waste = ($session['user']['race'] ?? '') === 'Waste';
+            if ($waste) {
+                output("`2You work in Waste: one look and you know where it goes.`0`n");
+            }
             foreach (okgplant_classes() as $key => $box) {
-                addnav($box['box'], 'runmodule.php?module=okgplant&op=sort&box=' . $key);
+                $label = $box['box'] . ($waste && $key === $piece['class'] ? ' `2(right box)`0' : '');
+                addnav($label, 'runmodule.php?module=okgplant&op=sort&box=' . $key);
             }
             break;
     }
