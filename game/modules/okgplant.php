@@ -238,6 +238,33 @@ function okgplant_gear(bool $on): void
     }
 }
 
+/**
+ * The three other towns come from the race modules' home cities: humans live
+ * in Oskarshamn, elves in Figeholm and dwarves in Äspö, 450 m underground.
+ * Trolls and pirates would bring towns of their own, so they are switched off.
+ */
+function okgplant_towns(): void
+{
+    $acc = Database::prefix('accounts');
+    foreach (['racehuman' => 'Oskarshamn', 'raceelf' => 'Figeholm', 'racedwarf' => 'Äspö'] as $mod => $town) {
+        $old = (string) get_module_setting('villagename', $mod);
+        set_module_setting('villagename', $town, $mod);
+        if ($old !== '' && $old !== $town) {
+            Database::query("UPDATE $acc SET location = '" . Database::escape($town) . "' WHERE location = '" . Database::escape($old) . "'");
+        }
+    }
+    $capital = (string) getsetting('villagename', 'Simpevarp');
+    foreach (['racetroll', 'racepirate'] as $mod) {
+        if (is_module_active($mod)) {
+            $old = (string) get_module_setting('villagename', $mod);
+            deactivate_module($mod);
+            if ($old !== '') {
+                Database::query("UPDATE $acc SET location = '" . Database::escape($capital) . "' WHERE location = '" . Database::escape($old) . "'");
+            }
+        }
+    }
+}
+
 function okgplant_install(): bool
 {
     module_addhook('forest-desc');
@@ -260,6 +287,7 @@ function okgplant_install(): bool
     }
     okgplant_plantonly((bool) get_module_setting('plantonly', 'okgplant') || get_module_setting('plantonly', 'okgplant') === null);
     okgplant_gear(true);
+    okgplant_towns();
     return true;
 }
 
