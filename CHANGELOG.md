@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.32
+
+- **Fixed: a "DataTables warning" pop-up on Manage Modules** when a list was empty (for example after cleaning up, with no uninstalled modules left). An empty list now just says "No modules here."
+
 ## 2026.12.31
 
 - **Clean up unused modules: `okg\Tidy-Modules.ps1`.** Run on the server as
