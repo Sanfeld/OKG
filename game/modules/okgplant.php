@@ -14,6 +14,9 @@ declare(strict_types=1);
  *    them back). The "Nuclear" creatures stay in.
  *  - VDI: for plant systems the VDI (black helmet, the system expert) says
  *    what the system carried: seawater and test water run cold, reactor water hot.
+ *  - Tools: the weapons become the crew's tools, from a screwdriver up to an
+ *    oxy-acetylene torch, and the armor becomes safety equipment, from cotton
+ *    gloves up to a Sundström powered mask (Mk II, Mk III ... in later tiers).
  *  - Surveys: before each fight the component is surveyed and gets a
  *    contamination level, low, medium or high. Deeper rooms run hotter.
  *    Hotter pieces fight harder and pay more. The level is kept on the
@@ -38,6 +41,8 @@ function okgplant_getmoduleinfo(): array
             'OKG plant,title',
             'plantonly' => 'Only plant creatures in O1 (fantasy creatures out of the forest)?,bool|1',
             'medium' => 'Medium contamination: extra strength and pay in %,range,0,100,5|15',
+            'oldweapons' => 'Original weapon names (kept so uninstalling can restore them),hidden|',
+            'oldarmor' => 'Original armor names (kept so uninstalling can restore them),hidden|',
             'high' => 'High contamination: extra strength and pay in %,range,0,200,5|40',
         ],
     ];
@@ -163,6 +168,76 @@ function okgplant_stats(int $level): array
     return $t[$level] ?? $t[1];
 }
 
+/** The weapons: the crew's tools, worst to best (damage 1-15). */
+function okgplant_tools(): array
+{
+    return [
+        1 => 'Screwdriver', 2 => 'Pliers', 3 => 'Adjustable Wrench', 4 => 'Hand Saw', 5 => 'Bolt Cutters',
+        6 => 'Pipe Cutter', 7 => 'Cordless Drill', 8 => 'Tiger Saw', 9 => 'Portable Band Saw', 10 => 'Angle Grinder',
+        11 => 'Hydraulic Shears', 12 => 'Diamond Wire Saw', 13 => 'Plasma Cutter', 14 => 'Oxy-Propane Torch', 15 => 'Oxy-Acetylene Torch',
+    ];
+}
+
+/** The armor: safety equipment, least to most protective (defense 1-15). */
+function okgplant_ppe(): array
+{
+    return [
+        1 => 'Cotton Gloves', 2 => 'Safety Glasses', 3 => 'Non-Slip Gloves', 4 => 'Safety Shoes', 5 => 'Leather Work Gloves',
+        6 => 'Dark Blue Helmet', 7 => 'Cloth Breathing Mask', 8 => 'Cutting Gloves', 9 => 'Full-Face Goggles', 10 => 'Rubber Gloves',
+        11 => 'Protective Coverall', 12 => 'Taped Double Coverall', 13 => 'Rubber Mask with Charcoal Filters',
+        14 => 'Full-Face Mask with Charcoal Filters', 15 => 'Sundström Powered Mask',
+    ];
+}
+
+/** A tool's or a piece of gear's name in a tier: tier 0 is plain, then Mk II, Mk III ... after each dragon kill. */
+function okgplant_tiername(string $name, int $tier): string
+{
+    $roman = ['', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
+    return $tier > 0 ? $name . ' Mk ' . ($roman[$tier] ?? (string) ($tier + 1)) : $name;
+}
+
+/**
+ * Weapons become tools and armor becomes safety equipment (old names kept
+ * in a setting so uninstalling puts them back). Characters carrying an old
+ * item get the new name; new characters start with work gloves and clothes.
+ */
+function okgplant_gear(bool $on): void
+{
+    $acc = Database::prefix('accounts');
+    $kinds = [
+        'weapons' => ['table' => 'weapons', 'id' => 'weaponid', 'name' => 'weaponname', 'power' => 'damage', 'col' => 'weapon', 'colpower' => 'weapondmg', 'list' => okgplant_tools(), 'start' => ['startweapon', 'Work Gloves', 'Fists']],
+        'armor' => ['table' => 'armor', 'id' => 'armorid', 'name' => 'armorname', 'power' => 'defense', 'col' => 'armor', 'colpower' => 'armordef', 'list' => okgplant_ppe(), 'start' => ['startarmor', 'Dark Blue Work Clothes', 'T-Shirt']],
+    ];
+    foreach ($kinds as $kind => $k) {
+        $t = Database::prefix($k['table']);
+        $setting = 'old' . $kind;
+        if ($on) {
+            if ((string) get_module_setting($setting, 'okgplant') !== '') {
+                continue; // already done
+            }
+            $old = [];
+            $res = Database::query("SELECT {$k['id']} AS id, {$k['name']} AS name, {$k['power']} AS power, level FROM $t");
+            while ($w = Database::fetchAssoc($res)) {
+                $new = okgplant_tiername($k['list'][(int) $w['power']] ?? (string) $w['name'], (int) $w['level']);
+                $old[(int) $w['id']] = $w['name'];
+                Database::query("UPDATE $t SET {$k['name']} = '" . Database::escape($new) . "' WHERE {$k['id']} = " . (int) $w['id']);
+                Database::query("UPDATE $acc SET {$k['col']} = '" . Database::escape($new) . "' WHERE {$k['col']} = '" . Database::escape((string) $w['name']) . "' AND {$k['colpower']} = " . (int) $w['power']);
+            }
+            set_module_setting($setting, json_encode($old), 'okgplant');
+            [$name, $value, $orig] = $k['start'];
+            Database::query("UPDATE $acc SET {$k['col']} = '" . Database::escape($value) . "' WHERE {$k['col']} = '" . Database::escape($orig) . "'");
+            savesetting($name, $value);
+        } else {
+            $old = json_decode((string) get_module_setting($setting, 'okgplant'), true) ?: [];
+            foreach ($old as $id => $name) {
+                Database::query("UPDATE $t SET {$k['name']} = '" . Database::escape((string) $name) . "' WHERE {$k['id']} = " . (int) $id);
+            }
+            set_module_setting($setting, '', 'okgplant');
+            savesetting($k['start'][0], $k['start'][2]);
+        }
+    }
+}
+
 function okgplant_install(): bool
 {
     module_addhook('forest-desc');
@@ -182,12 +257,14 @@ function okgplant_install(): bool
         }
     }
     okgplant_plantonly((bool) get_module_setting('plantonly', 'okgplant') || get_module_setting('plantonly', 'okgplant') === null);
+    okgplant_gear(true);
     return true;
 }
 
 function okgplant_uninstall(): bool
 {
     okgplant_plantonly(false);
+    okgplant_gear(false);
     Database::query("DELETE FROM " . Database::prefix('creatures') . " WHERE createdby='" . OKGPLANT_AUTHOR . "'");
     return true;
 }
