@@ -5,6 +5,18 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.24
+
+- **One town for now: Simpevarp, no travel.** The plant module has a new
+  setting, "One town only" (on), which switches the multi-town module off and
+  keeps everyone in Simpevarp. Biltema and the PPE Room are now in Simpevarp.
+  Simpevarp's menu: **The Plant Gate** (O1), **The Main Road** (the simulator,
+  the staff lodge), **The Shops** and **Matrum**.
+- **The PPE Room** replaces Pegasus Armor: Lena runs it, next to the changing
+  rooms. "Mercantile" is **Förråd**.
+- Oskarshamn, Figeholm and Äspö have OKG texts of their own, ready for when
+  travel is switched on again (setting off).
+
 ## 2026.12.23
 
 - **Simpevarp's menu is OKG's.** "Ale Alley" is now **Matrum**, with Simpevarp
