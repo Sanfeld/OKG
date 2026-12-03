@@ -123,8 +123,6 @@ pvpimmunity	PVP	PVP Immunity
 racedwarf	Races	Race - Dwarf
 raceelf	Races	Race - Elf
 racehuman	Races	Race - Human
-racepirate	Races	Race - Pirate
-racetroll	Races	Race - Troll
 recentsql	Administrative	Recent SQL/PHP history
 riddles	Forest Specials	Riddling Gnome
 rspgnome	Forest Specials	The RSP gnome
@@ -161,3 +159,4 @@ unclean	Administrative	Unclean Commentary Tracker
 villhut	Village	Villager's Hut
 weather	General	Weather
 claudeconnector
+okgplant	Forest	OKG plant (O1 rooms and surveys)

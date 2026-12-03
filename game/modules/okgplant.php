@@ -262,6 +262,10 @@ function okgplant_towns(): void
             Database::query("UPDATE $acc SET location = '" . Database::escape($town) . "' WHERE location = '" . Database::escape($old) . "'");
         }
     }
+    // Travel between the towns needs the cities module (it may be off on the server OKG was copied from).
+    if (!is_module_active('cities') && Database::fetchAssoc(Database::query("SELECT modulename FROM " . Database::prefix('modules') . " WHERE modulename = 'cities'"))) {
+        activate_module('cities');
+    }
     $capital = (string) getsetting('villagename', 'Simpevarp');
     foreach (['racetroll', 'racepirate'] as $mod) {
         if (is_module_active($mod)) {
