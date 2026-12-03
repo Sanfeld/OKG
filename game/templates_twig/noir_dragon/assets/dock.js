@@ -218,12 +218,12 @@
     function forestPlan(items) {
         var buttons = [];
         var huntPages = { 'forest.php': 1, 'graveyard.php': 1 };
-        var names = { slum: 'Safe', thrill: 'Controlled', suicide: 'Reactor' };
+        var names = { slum: 'Slum', thrill: 'Thrill', suicide: 'Suicidal' };
         items.forEach(function (it) {
             var op = it.q.get('op');
             var type = it.q.get('type');
             if ((huntPages[it.page] && op === 'search') || (it_is_forestmod(it) && op === 'fight')) {
-                var base = it.page === 'graveyard.php' ? 'Torment' : 'Room';
+                var base = it.page === 'graveyard.php' ? 'Torment' : 'Hunt';
                 buttons.push({ it: it, label: type ? (names[type] || type) : base, icon: type ? null : 'hunt', kind: type ? 'quiet' : 'primary', order: type ? 2 : 1 });
             } else if (it.page === 'forest.php' && op === 'dragon') {
                 buttons.push({ it: it, label: 'Dragon', icon: 'dragon', kind: 'gold', order: 4 });
@@ -355,11 +355,22 @@
         return { mode: 'page', buttons: localButtons(local, 3).concat(backs(items, cur)) };
     }
 
+    /* Staff pages: no actions here (they have too many), just the ways out and the full menu. */
+    function adminPlan(items, cur) {
+        var grotto = find(items, function (it) { return it.page === 'superuser.php' && !it.q.get('op'); });
+        var village = find(items, function (it) { return it.page === 'village.php' && !it.q.get('op'); });
+        var buttons = [];
+        if (grotto && cur.page !== 'superuser.php') { buttons.push({ it: grotto, label: 'Grotto', icon: 'back', kind: 'back' }); }
+        if (village) { buttons.push({ it: village, label: 'Village', icon: 'village', kind: 'back' }); }
+        buttons.push({ places: true, label: 'Menu', icon: 'places', kind: 'quiet' });
+        return { mode: 'admin', buttons: buttons };
+    }
+
     function choosePlan(items) {
         var cur = here();
         var fight = fightPlan(items);
         if (fight) { return fight; }
-        if (ADMIN.test(cur.page)) { return null; }
+        if (ADMIN.test(cur.page)) { return adminPlan(items, cur); }
         return forestPlan(items) || shadesPlan(items, cur) || healerPlan(items, cur) || villagePlan(items, cur) || bankPlan(items, cur) ||
             trainPlan(items, cur) || shopPlan(items, cur) || genericPlan(items, cur);
     }

@@ -5,6 +5,13 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.21
+
+- **Staff pages have a bottom bar on phones**: Grotto, Village and Menu on
+  Manage Modules and the other Grotto pages (from LoGD 2026.12.19).
+- **Setup fixes**: staff start on a clean page after the first login, and
+  `config\async.settings.php` is written (no more warning in the debug output).
+
 ## 2026.12.20
 
 - **Waste sorting, as the Waste department does it.** Every piece in O1 is
