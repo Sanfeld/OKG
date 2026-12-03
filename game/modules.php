@@ -54,7 +54,7 @@ $moduleTableAttributes = Forms::dataTableAttributes([
         'info' => Translator::translateInline("Showing _START_ to _END_ of _TOTAL_ entries"),
         'infoEmpty' => Translator::translateInline("Showing 0 to 0 of 0 entries"),
         'infoFiltered' => Translator::translateInline("(filtered from _MAX_ total entries)"),
-        'emptyTable' => Translator::translateInline("No data available in table"),
+        'emptyTable' => Translator::translateInline("No modules here."),
         'loadingRecords' => Translator::translateInline("Loading..."),
         'processing' => Translator::translateInline("Processing..."),
         'zeroRecords' => Translator::translateInline("No matching records found"),
@@ -243,11 +243,8 @@ if ($op == "") {
         Nav::add("", "modules.php?cat=$catQuery&sortby=moduleauthor&order=" . ($sortby == "moduleauthor" ? !$order : 1));
         Nav::add("", "modules.php?cat=$catQuery&sortby=installdate&order=" . ($sortby == "installdate" ? $order : 0));
                 $rows = ModuleManager::listInstalled($cat, $sortby, (bool)$order);
-        if (count($rows) == 0) {
-                $output->rawOutput("<tr class='table-light'><td colspan='6' class='text-center'>");
-                $output->output("`i-- No Modules Installed--`i");
-                $output->rawOutput("</td></tr>");
-        }
+        // No row when the list is empty: DataTables cannot read a row that
+        // spans the columns, and shows its own "No modules here." instead.
                 $number = count($rows);
         for ($i = 0; $i < $number; $i++) {
                 $row = $rows[$i];
@@ -423,11 +420,9 @@ if ($op == "") {
                 $output->rawOutput("</tr>");
                 $count++;
             }
-        } else {
-            $output->rawOutput("<tr class='table-light'><td colspan='6' class='text-center'>");
-            $output->output("`i--No uninstalled modules were found--`i");
-            $output->rawOutput("</td></tr>");
         }
+        // No row when there is nothing to install: DataTables cannot read a
+        // row that spans the columns, and shows "No modules here." instead.
         $output->rawOutput("</tbody>");
         $output->rawOutput("</table>");
         $output->rawOutput("</div><br />");
