@@ -85,7 +85,7 @@ function okgplant_components(): array
         ],
         4 => [
             ['Condenser Tube Bundle', 'Ten thousand thin tubes', 'Cut by the thousand. You will dream about tubes tonight.', 'The tubes won. There were simply too many of them.'],
-            ['Low-Pressure Turbine Casing', 'Enormous steel shell', 'Segmented and boxed. The crane operator gives you a thumbs up.', 'The casing came down a little earlier than planned.'],
+            ['Low-Pressure Turbine Casing', 'Enormous steel shell', 'Segmented and boxed. The lifting crew in their light green helmets give you a thumbs up.', 'The casing came down a little earlier than planned.'],
             ['Seawater Inlet Pipe', 'Barnacles and mussels', 'Scraped, cut and boxed. The mussels stay in the Baltic.', 'Defeated by mussels. It happens to the best of us.'],
         ],
         5 => [

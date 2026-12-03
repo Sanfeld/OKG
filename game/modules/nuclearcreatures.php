@@ -63,7 +63,7 @@ function nuclearcreatures_list(): array
     return [
         1 => [
             ['Tritium Glowmoth', 'Faint green glow', 'It flutters to the ground, glowing slightly less than before.', 'You were beaten by a moth. A glowing one, but still a moth.'],
-            ['Lost Summer Intern', 'Laminated visitor badge', 'The intern wanders off to find coffee and an adult.', 'The intern files an incident report about you. In triplicate.'],
+            ['Lost Summer Intern', 'Yellow visitor helmet', 'The intern wanders off to find coffee and an adult.', 'The intern files an incident report about you. In triplicate.'],
         ],
         2 => [
             ['Stray Dosimeter', 'Relentless beeping', 'The beeping stops. Blessed, blessed silence.', 'Beep. Beep. Beeeeeeeeeep.'],
@@ -126,7 +126,7 @@ function nuclearcreatures_list(): array
             ['Demon Core Specter', 'Blue flash and a screwdriver', 'The two halves drift apart and the specter goes quiet.', 'The screwdriver slipped.'],
         ],
         0 => [
-            ['Radiation Protection Officer', 'Frisker probe', 'The officer waves you through: "Clean. Next!"', 'You failed the frisk. You will be going nowhere for a while.'],
+            ['Radiation Protection Officer', 'Frisker probe', 'The red helmet waves you through: "Clean. Next!"', 'You failed the frisk. You will be going nowhere for a while.'],
             ['Quality Assurance Auditor', 'Nonconformance report', 'The auditor closes the finding and wishes you a nice day.', 'Your existence has been logged as a nonconformance.'],
             ['Reluctant Backup Diesel', 'Clouds of black smoke', 'It finally starts, coughs once, and dies again. Typical.', 'It started on the first try. Nobody saw that coming, least of all you.'],
             ['Decommissioning Robot', 'Diamond wire saw', 'The robot packs your remains into a waste container, labels it and wanders off.', 'You have been cut into convenient pieces for disposal.'],
