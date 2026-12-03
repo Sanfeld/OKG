@@ -10,6 +10,13 @@ declare(strict_types=1);
  */
 
 return [
+    // ---- The home page ----
+    "`cWelcome to Legend of the Green Dragon, a browser based role playing game, based on Seth Able's Legend of the Red Dragon.`n"
+        => "`cWelcome to The Dismantling of OKG: the game about taking apart the reactors O1 and O2 at OKG, piece by piece. Survey it, cut it, sort it into the right box, and stay under your dose.`n",
+    "`QThe newest resident of the realm is: `&%s`0`n`n" => "`QThe newest member of the crew is: `&%s`0`n`n",
+    "Enter your name and password to enter the realm.`n" => "Badge in with your name and password.`n",
+    "`@The most recent hero of the realm is: `&%s`0`n`n" => "`@The last one to finish the O3 outage: `&%s`0`n`n",
+
     // ---- Simpevarp, the village by the plant (cities module, capital) ----
     "`Q`b`c%s, the Capital City`b`cAll around you, the people of the city of %s move about their business.  No one seems to pay much attention to you as they all seem absorbed in their own lives and problems.  Along various streets you see many different types of shops, each with a sign out front proclaiming the business done therein.  Off to one side, you see a very curious looking rock which attracts your eye with its strange shape and color.  People are constantly entering and leaving via the city gates to a variety of destinations.`n"
         => "`Q`b`c%s, the Village by the Plant`b`cSimpevarp was a fishing village once. Then the power company bought it, and %s became the place where the plant's people park, eat and change clothes. Red wooden houses line the road down to the harbour, where M/S Sigrid lies at the quay. Beyond the fence the three reactor buildings rise over the pines: O1 and O2, being taken apart piece by piece, and O3, still humming. Crews in dark blue helmets come and go through the gate at every shift change.`n",

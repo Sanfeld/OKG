@@ -5,6 +5,18 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.22
+
+- **The game is called The Dismantling of OKG**: in the heading, the browser
+  tab, the phone app and the welcome page ("Badge in with your name and
+  password"). The heading no longer repeats the name as the page title.
+- **Fixed: the update to 2026.12.21 failed in the database step.** Two data
+  files of `symfony/string` were left out of the repository by a `.gitignore`
+  rule; they are back (also in LoGD 2026.12.20). This release brings
+  2026.12.21's changes too.
+- The OKG plant module switches the cities module on (travel between the
+  towns), and the kept-modules list has no trolls or pirates.
+
 ## 2026.12.21
 
 - **Staff pages have a bottom bar on phones**: Grotto, Village and Menu on
