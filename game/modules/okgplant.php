@@ -223,7 +223,7 @@ function okgplant_dohook(string $hookname, array $args): array
             // Deeper rooms run hotter: the chance of medium and high rises with the level.
             $level = max(1, min(16, (int) ($args['creaturelevel'] ?? $session['user']['level'])));
             $roll = mt_rand(1, 100);
-            $high = (int) round(5 + $level * 3.5);      // 8% at level 1, ~57% at 15
+            $high = $level <= 2 ? 0 : (int) round(5 + $level * 3.5); // none in the admin building and workshops, ~57% at 15
             $medium = (int) round(20 + $level * 1.5);   // 22% .. 43%
             $c = $roll <= $high ? 'high' : ($roll <= $high + $medium ? 'medium' : 'low');
             $bonus = $c === 'high' ? (int) get_module_setting('high') : ($c === 'medium' ? (int) get_module_setting('medium') : 0);
