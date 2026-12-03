@@ -29,10 +29,10 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$GameRoot = 'C:\inetpub\lotgd\game',
-    [string]$DataRoot = 'C:\inetpub\lotgd\data',
-    [string]$PhpDir = 'C:\PHP\lotgd',
-    [string]$AppPoolName = 'LoGD',
+    [string]$GameRoot = 'C:\inetpub\okg\game',
+    [string]$DataRoot = 'C:\inetpub\okg\data',
+    [string]$PhpDir = 'C:\PHP\okg',
+    [string]$AppPoolName = 'OKG',
     # Install (not activate) every module in the package, to register them and
     # test each one's install routine against your database.
     [switch]$InstallAll,

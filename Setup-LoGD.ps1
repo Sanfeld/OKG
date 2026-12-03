@@ -44,10 +44,10 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$HostName = 'lotgd.sanfeld.com',
-    [string]$SiteRoot = 'C:\inetpub\lotgd\game',
-    [string]$DataRoot = 'C:\inetpub\lotgd\data',
-    [string]$PhpDir = 'C:\PHP\lotgd',
+    [string]$HostName = 'okg.sanfeld.com',
+    [string]$SiteRoot = 'C:\inetpub\okg\game',
+    [string]$DataRoot = 'C:\inetpub\okg\data',
+    [string]$PhpDir = 'C:\PHP\okg',
     [string]$PhpBranch = '8.4',
     # Path to a PHP NTS x64 zip you downloaded yourself (skips the download).
     [string]$PhpZip,
@@ -56,11 +56,11 @@ param(
     [string]$MariaDbMsi,
     # Only needed when MariaDB is already installed on this server.
     [SecureString]$MariaDbRootPassword,
-    [string]$DatabaseName = 'lotgd',
-    [string]$DatabaseUser = 'lotgd',
-    [int]$HttpsPort = 8443,
-    [string]$SiteName = 'LoGD',
-    [string]$AppPoolName = 'LoGD',
+    [string]$DatabaseName = 'okg',
+    [string]$DatabaseUser = 'okg',
+    [int]$HttpsPort = 8444,
+    [string]$SiteName = 'OKG',
+    [string]$AppPoolName = 'OKG',
     [string]$TimeZone = 'Europe/Stockholm',
     # Token from Cloudflare Zero Trust > Networks > Tunnels. Pass it together
     # with -LockDown, so the game only goes public once it is installed.
@@ -88,7 +88,7 @@ $DownloadDir  = Join-Path $PrivateDir 'downloads'
 $PhpCgi       = Join-Path $PhpDir 'php-cgi.exe'
 $PhpCli       = Join-Path $PhpDir 'php.exe'
 $PhpIni       = Join-Path $PhpDir 'php.ini'
-$CronTaskName = 'LoGD maintenance (cron.php)'
+$CronTaskName = "$SiteName maintenance (cron.php)"   # OKG: per site, so it sits beside LoGD's
 $CertName     = "LoGD origin ($HostName)"
 
 # ---------------------------------------------------------------------------

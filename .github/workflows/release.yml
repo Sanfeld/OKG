@@ -1,5 +1,5 @@
 # Publishes a new game version as a GitHub release when VERSION changes on master.
-# The server's LoGD Updater installs releases from here (see updater/README.md).
+# The server's OKG Updater installs releases from here (see updater/README.md).
 # On pull requests it runs every check and builds the zip, but publishes nothing.
 name: Release
 
@@ -67,7 +67,7 @@ jobs:
         if: steps.v.outputs.exists != '1'
         run: python3 tools/skin-variants/build.py --check
 
-      - name: Build lotgd-${{ steps.v.outputs.version }}.zip
+      - name: Build okg-${{ steps.v.outputs.version }}.zip
         if: steps.v.outputs.exists != '1'
         run: |
           v='${{ steps.v.outputs.version }}'
@@ -75,8 +75,8 @@ jobs:
           cp -a game legacy-modules support updater VERSION dist/pkg/
           echo "$v" > dist/pkg/game/LOTGD_VERSION
           rm -f dist/pkg/game/dbconnect.php
-          (cd dist/pkg && zip -qr "../lotgd-$v.zip" .)
-          (cd dist && sha256sum "lotgd-$v.zip" > "lotgd-$v.zip.sha256")
+          (cd dist/pkg && zip -qr "../okg-$v.zip" .)
+          (cd dist && sha256sum "okg-$v.zip" > "okg-$v.zip.sha256")
           ls -la dist
 
       - name: Release notes from CHANGELOG.md
@@ -91,13 +91,13 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: lotgd-${{ steps.v.outputs.version }}-test
-          path: dist/lotgd-*.zip*
+          name: okg-${{ steps.v.outputs.version }}-test
+          path: dist/okg-*.zip*
           retention-days: 7
 
       - name: Publish
         if: steps.v.outputs.exists != '1' && github.event_name != 'pull_request'
         run: |
           v='${{ steps.v.outputs.version }}'
-          gh release create "v$v" "dist/lotgd-$v.zip" "dist/lotgd-$v.zip.sha256" \
+          gh release create "v$v" "dist/okg-$v.zip" "dist/okg-$v.zip.sha256" \
             --title "LOTGD $v" --notes-file notes.md --target "$GITHUB_SHA"

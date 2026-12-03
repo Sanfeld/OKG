@@ -1,14 +1,14 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    One-time setup of the LoGD Updater (game updates from GitHub releases).
+    One-time setup of the OKG Updater (game updates from GitHub releases).
 
 .DESCRIPTION
-    - Copies Update-LoGD.ps1 to C:\inetpub\lotgd\updater (Administrators and
+    - Copies Update-LoGD.ps1 to C:\inetpub\okg\updater (Administrators and
       SYSTEM only: the web server cannot read or change it).
     - Creates data\update, the only folder the game and the updater share:
       the game may leave request files there and read status.json.
-    - Creates the scheduled task "LoGD Updater" (SYSTEM, every minute).
+    - Creates the scheduled task "OKG Updater" (SYSTEM, every minute).
     - Copies the "Game updates" module into the game and activates it.
     - Runs a first check, so the Game updates page has something to show.
 
@@ -16,10 +16,10 @@
     again; nightly updates start switched OFF.
 #>
 param(
-    [string]$Root     = 'C:\inetpub\lotgd',
-    [string]$AppPool  = 'LoGD',
-    [string]$PhpExe   = 'C:\PHP\lotgd\php.exe',
-    [string]$TaskName = 'LoGD Updater'
+    [string]$Root     = 'C:\inetpub\okg',
+    [string]$AppPool  = 'OKG',
+    [string]$PhpExe   = 'C:\PHP\okg\php.exe',
+    [string]$TaskName = 'OKG Updater'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -59,7 +59,7 @@ $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -Repetiti
 $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
-    -Description 'Installs Legend of the Green Dragon updates from GitHub releases when asked on the Game updates page (or nightly, if switched on).' -Force | Out-Null
+    -Description 'Installs OKG updates from GitHub releases when asked on the Game updates page (or nightly, if switched on).' -Force | Out-Null
 Write-Ok "Scheduled task '$TaskName' (SYSTEM, every minute)"
 
 # 4. The game module.

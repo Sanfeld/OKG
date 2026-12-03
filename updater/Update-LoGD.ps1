@@ -1,10 +1,10 @@
 #Requires -RunAsAdministrator
 <#
 .SYNOPSIS
-    LoGD Updater: installs new versions of the game from GitHub releases.
+    OKG Updater: installs new versions of the game from GitHub releases.
 
 .DESCRIPTION
-    Runs every minute as SYSTEM (scheduled task "LoGD Updater", created by
+    Runs every minute as SYSTEM (scheduled task "OKG Updater", created by
     Install-LoGDUpdater.ps1). Most runs do nothing and end at once. It:
 
       - checks GitHub for a new release every 6 hours, or when asked;
@@ -13,7 +13,7 @@
       - with nightly updates on, installs a new release between 03:00 and 05:00.
 
     An update:
-      1. downloads lotgd-<version>.zip from the release and checks its SHA-256
+      1. downloads okg-<version>.zip from the release and checks its SHA-256
       2. copies the current game to data\private\update-previous (for going back)
       3. stops the game, copies the new files over it (never dbconnect.php,
          the installer or logs; old modules only where they are installed)
@@ -24,12 +24,12 @@
     web server. The game only leaves request files and reads status.json.
 #>
 param(
-    [string]$Root      = 'C:\inetpub\lotgd',
-    [string]$Repo      = 'Sanfeld/LoGD',
-    [string]$AppPool   = 'LoGD',
-    [string]$HostName  = 'lotgd.sanfeld.com',
-    [int]$HttpsPort    = 8443,
-    [string]$PhpExe    = 'C:\PHP\lotgd\php.exe',
+    [string]$Root      = 'C:\inetpub\okg',
+    [string]$Repo      = 'Sanfeld/OKG',
+    [string]$AppPool   = 'OKG',
+    [string]$HostName  = 'okg.sanfeld.com',
+    [int]$HttpsPort    = 8444,
+    [string]$PhpExe    = 'C:\PHP\okg\php.exe',
     [switch]$CheckNow
 )
 
@@ -174,10 +174,10 @@ function Add-History([string]$Text) {
 function Update-Check {
     try {
         $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing `
-            -Headers @{ 'User-Agent' = 'LoGD-Updater'; 'Accept' = 'application/vnd.github+json' }
-        $zip = $rel.assets | Where-Object { $_.name -like 'lotgd-*.zip' } | Select-Object -First 1
-        $sha = $rel.assets | Where-Object { $_.name -like 'lotgd-*.zip.sha256' } | Select-Object -First 1
-        if (-not $zip -or -not $sha) { throw "release $($rel.tag_name) has no lotgd-*.zip with a .sha256" }
+            -Headers @{ 'User-Agent' = 'OKG-Updater'; 'Accept' = 'application/vnd.github+json' }
+        $zip = $rel.assets | Where-Object { $_.name -like 'okg-*.zip' } | Select-Object -First 1
+        $sha = $rel.assets | Where-Object { $_.name -like 'okg-*.zip.sha256' } | Select-Object -First 1
+        if (-not $zip -or -not $sha) { throw "release $($rel.tag_name) has no okg-*.zip with a .sha256" }
         $script:status.latest = ($rel.tag_name -replace '^[vV]', '')
         $script:status.notes = [string]$rel.body
         if ($script:status.notes.Length -gt 4000) { $script:status.notes = $script:status.notes.Substring(0, 4000) + ' ...' }
@@ -306,7 +306,7 @@ function Install-Update([string]$Why) {
     if (Test-Path $WorkDir) { Remove-Item $WorkDir -Recurse -Force }
     New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
     $zip = Join-Path $WorkDir 'release.zip'
-    $headers = @{ 'User-Agent' = 'LoGD-Updater' }
+    $headers = @{ 'User-Agent' = 'OKG-Updater' }
     Invoke-WebRequest -Uri $script:status.zipUrl -OutFile $zip -UseBasicParsing -Headers $headers
     $shaText = (Invoke-WebRequest -Uri $script:status.shaUrl -UseBasicParsing -Headers $headers).Content
     if ($shaText -is [byte[]]) { $shaText = [Text.Encoding]::ASCII.GetString($shaText) }
@@ -442,7 +442,7 @@ function Invoke-Rollback([string]$Why) {
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
-$mutex = New-Object Threading.Mutex($false, 'Global\LoGDUpdater')
+$mutex = New-Object Threading.Mutex($false, 'Global\OKGUpdater')
 if (-not $mutex.WaitOne(0)) { exit 0 }   # another run is busy
 try {
     foreach ($d in $UpdDir, $Private) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
