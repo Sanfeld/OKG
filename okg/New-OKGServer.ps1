@@ -144,7 +144,7 @@ try {
     $sql.Add("REPLACE INTO settings (setting, value) VALUES ('gamename', 'OKG'), ('villagename', 'Simpevarp');")
     $sql.Add("UPDATE accounts SET location = 'Simpevarp' WHERE location = 'Degolburg';")
     # Start the staff accounts on a clean page: their stored LoGD page is not copied.
-    $sql.Add("UPDATE accounts SET restorepage = 'village.php', allowednavs = '', loggedin = 0;")
+    $sql.Add("UPDATE accounts SET restorepage = 'village.php', allowednavs = 'a:1:{s:11:`"village.php`";b:1;}', loggedin = 0;")
     Invoke-Sql $OkgDb ($sql -join "`n") | Out-Null
     $staff = Invoke-Sql $OkgDb 'SELECT COUNT(*) FROM accounts;'
     Write-Ok "Players removed; $staff staff account(s) kept"

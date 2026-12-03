@@ -120,9 +120,6 @@ prorate_donations	Administrative	Prorated Donator Points
 pumpkin	Village	Pumpkin Carving Contest
 pvpblock	PVP	PvP Block
 pvpimmunity	PVP	PVP Immunity
-racedwarf	Races	Race - Dwarf
-raceelf	Races	Race - Elf
-racehuman	Races	Race - Human
 recentsql	Administrative	Recent SQL/PHP history
 riddles	Forest Specials	Riddling Gnome
 rspgnome	Forest Specials	The RSP gnome
@@ -160,3 +157,4 @@ villhut	Village	Villager's Hut
 weather	General	Weather
 claudeconnector
 okgplant	Forest	OKG plant (O1 rooms and surveys)
+okgjobs	Races	OKG jobs (instead of races)
