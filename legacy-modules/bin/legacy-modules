@@ -10,6 +10,7 @@
  *   php bin/legacy-modules install  <module> [<module> ...]   (installs what it requires first)
  *   php bin/legacy-modules activate <module> [<module> ...]   (installs first if needed)
  *   php bin/legacy-modules deactivate <module> [<module> ...]
+ *   php bin/legacy-modules uninstall <module> [<module> ...]   (inactive modules only)
  *
  * Prints one line per module:  OK|FAIL|WARN <module> <message>
  * Exit code: 0 all OK/WARN, 1 at least one FAIL.
@@ -139,6 +140,22 @@ foreach ($names as $module) {
             case 'deactivate':
                 Modules::deactivate($module);
                 echo "OK $module deactivated\n";
+                break;
+            case 'uninstall':
+                $row = lm_row($module);
+                if ($row === null) {
+                    echo "OK $module not installed\n";
+                    break;
+                }
+                if ((int) $row['active'] === 1) {
+                    echo "FAIL $module is active; deactivate it first\n";
+                    $failed = true;
+                    break;
+                }
+                Modules::uninstall($module);
+                $gone = lm_row($module) === null;
+                echo ($gone ? 'OK' : 'FAIL') . " $module " . ($gone ? 'uninstalled' : 'could not be uninstalled') . "\n";
+                $failed = $failed || !$gone;
                 break;
             default:
                 fwrite(STDERR, "Unknown command: $command\n");
