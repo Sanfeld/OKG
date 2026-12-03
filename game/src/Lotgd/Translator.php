@@ -251,7 +251,8 @@ class Translator
      * OKG: swap whole words from config/okg-words.php ("the forest" -> "O1").
      * Never inside an address or a name: not before ".php", "_" or a letter,
      * and not after "/", "=", "?", "_" or "&" (but right after a colour or
-     * format code such as `b or `@ is fine).
+     * format code such as `b or `@ is fine, and so is a menu link's
+     * shortcut letter, as in "B?Ye Olde Bank").
      */
     public static function okgWords(string|array $text): string|array
     {
@@ -262,7 +263,7 @@ class Translator
             $map = is_file($file) ? (array) (require $file) : [];
             uksort($map, static fn($a, $b) => strlen((string) $b) <=> strlen((string) $a));
             $pattern = $map
-                ? '/(?:(?<=`.)|(?<![\\w\/=?&]))(' . implode('|', array_map(static fn($w) => preg_quote((string) $w, '/'), array_keys($map))) . ')(?![\\w]|\\.php)/u'
+                ? '/(?:(?<=`.)|(?<=^.\\?)|(?<![\\w\/=?&]))(' . implode('|', array_map(static fn($w) => preg_quote((string) $w, '/'), array_keys($map))) . ')(?![\\w]|\\.php)/u'
                 : '';
         }
         if ($pattern === '') {
