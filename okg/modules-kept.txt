@@ -132,9 +132,6 @@ snowbank	Village	Snow Bank
 snowbuild	Village	Snowman Building Contest
 soulgem	Graveyard Specials	Soul Gems
 spa	Village	Trollish Spa
-specialtydarkarts	Specialties	Specialty - Dark Arts
-specialtymysticpower	Specialties	Specialty - Mystical Powers
-specialtythiefskills	Specialties	Specialty - Thieving Skills
 spookygold	Village Specials	Spooky Gold
 stafflist	Administrative	Staff List
 stattracker	Stat Display	Stat Tracker
@@ -158,3 +155,6 @@ weather	General	Weather
 claudeconnector
 okgplant	Forest	OKG plant (O1 rooms and surveys)
 okgjobs	Races	OKG jobs (instead of races)
+okgspeccutting	Specialties	Specialty - Cutting (OKG)
+okgspecsafety	Specialties	Specialty - Safety (OKG)
+okgspecrigging	Specialties	Specialty - Rigging (OKG)

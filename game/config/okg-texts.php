@@ -12,7 +12,8 @@ declare(strict_types=1);
 return [
     // ---- Choosing a job (instead of a race) ----
     "Where do you recall growing up?`n`n" => "You are a new hire at OKG. Which job did you sign on for?`n`n",
-    "A little history about yourself" => "Your job at OKG",
+    "A little history about yourself" => "Your work at OKG",
+    "What do you recall doing as a child?`n`n" => "What are you best at on the job?`n`n",
 
     // ---- The home page ----
     "`cWelcome to Legend of the Green Dragon, a browser based role playing game, based on Seth Able's Legend of the Red Dragon.`n"
