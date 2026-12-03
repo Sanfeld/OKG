@@ -47,6 +47,7 @@ function okgplant_getmoduleinfo(): array
         ],
         'settings' => [
             'OKG plant,title',
+            'onetown' => 'One town only: Simpevarp and no travel (off = also Oskarshamn and Figeholm and Äspö by M/S Sigrid),bool|1',
             'plantonly' => 'Only plant creatures in O1 (fantasy creatures out of the forest)?,bool|1',
             'dfa' => 'DFA (slightly contaminated): extra strength and pay in %,range,0,100,5|10',
             'sma' => 'SMA (contaminated): extra strength and pay in %,range,0,100,5|25',
@@ -248,7 +249,8 @@ function okgplant_gear(bool $on): void
 }
 
 /**
- * The three other towns come from the race modules' home cities: humans live
+ * With the setting "One town only" (on by default) there is just Simpevarp
+ * and no travel. Otherwise the three other towns come from the race modules' home cities: humans live
  * in Oskarshamn, elves in Figeholm and dwarves in Äspö, 450 m underground.
  * Trolls and pirates would bring towns of their own, so they are switched off.
  */
@@ -262,11 +264,18 @@ function okgplant_towns(): void
             Database::query("UPDATE $acc SET location = '" . Database::escape($town) . "' WHERE location = '" . Database::escape($old) . "'");
         }
     }
-    // Travel between the towns needs the cities module (it may be off on the server OKG was copied from).
-    if (!is_module_active('cities') && Database::fetchAssoc(Database::query("SELECT modulename FROM " . Database::prefix('modules') . " WHERE modulename = 'cities'"))) {
+    $capital = (string) getsetting('villagename', 'Simpevarp');
+    $one = get_module_setting('onetown', 'okgplant');
+    if ($one === null || $one === '' || (bool) $one) {
+        // One town for now: no travel, everyone lives in Simpevarp (and Biltema and the PPE room are there).
+        if (is_module_active('cities')) {
+            deactivate_module('cities');
+        }
+        Database::query("UPDATE $acc SET location = '" . Database::escape($capital) . "' WHERE location IN ('Oskarshamn', 'Figeholm', 'Äspö')");
+    } elseif (!is_module_active('cities') && Database::fetchAssoc(Database::query("SELECT modulename FROM " . Database::prefix('modules') . " WHERE modulename = 'cities'"))) {
+        // More towns: travel needs the cities module.
         activate_module('cities');
     }
-    $capital = (string) getsetting('villagename', 'Simpevarp');
     foreach (['racetroll', 'racepirate'] as $mod) {
         if (is_module_active($mod)) {
             $old = (string) get_module_setting('villagename', $mod);
@@ -387,13 +396,50 @@ function okgplant_run(): void
     page_footer();
 }
 
+/** The other towns' own texts (the race modules' fantasy texts are replaced). */
+function okgplant_town(array $args, string $where): array
+{
+    $towns = [
+        'Oskarshamn' => [
+            'title' => ['%s, the Town', $where],
+            'text' => ["`&`c`b%s, the Town`b`c`n`7Oskarshamn is the town up the coast from the plant, where most of the crews live. There is the harbour with the Gotland ferry, a square with a statue nobody looks at, the old shipyard, and a supermarket where you always run into someone from work. Everybody here knows someone at OKG, and most of them have an opinion about it.`n", $where],
+            'clock' => "`n`7The clock on the church tower reads `&%s`7.`n",
+            'gatenav' => 'The Harbour', 'fightnav' => 'The Main Road', 'marketnav' => 'Förråd', 'tavernnav' => 'Matrum',
+            'stablename' => 'The Bike Shed',
+        ],
+        'Figeholm' => [
+            'title' => ['%s, the Village down the Road', $where],
+            'text' => ["`^`c`b%s, the Village down the Road`b`c`n`6Figeholm is the village down the road from the plant: a small harbour full of sailing boats, red boathouses, an ice cream kiosk that is open three weeks a year, and a lot of retired plant people who still know exactly how things should be done.`n", $where],
+            'clock' => "`n`6The clock on the old harbour office says `^%s`6.`n",
+            'gatenav' => 'The Harbour', 'fightnav' => 'The Main Road', 'marketnav' => 'Förråd', 'tavernnav' => 'Matrum',
+        ],
+        'Äspö' => [
+            'title' => ['%s, 450 Metres Down', $where],
+            'text' => ["`#`c`b%s, 450 Metres Down`b`c`n`3A tunnel spirals down from the island of Äspö into the bedrock, all the way to 450 metres below the sea. This is the hard rock laboratory, where researchers test how to keep spent fuel safe in the rock for a hundred thousand years. Water drips from the ceiling, the lights hum, and everyone down here talks about copper canisters and bentonite clay the way other people talk about the weather.`n", $where],
+            'clock' => "`n`3A screen by the lift says that up on the surface it is `#%s`3.`n",
+            'gatenav' => 'The Lift', 'fightnav' => 'The Test Tunnels', 'marketnav' => 'Förråd', 'tavernnav' => 'Matrum',
+        ],
+    ];
+    if (!isset($towns[$where])) {
+        return $args;
+    }
+    foreach ($towns[$where] as $key => $value) {
+        $args[$key] = $value;
+        if (isset($args['schemas']) && is_array($args['schemas'])) {
+            $args['schemas'][$key] = 'module-okgplant';
+        }
+    }
+    return $args;
+}
+
 function okgplant_install(): bool
 {
     module_addhook('forest-desc');
     module_addhook('creatureencounter');
     module_addhook('weaponstext');
     module_addhook('battle-victory');
-    module_addhook('villagetext');
+    module_addhook_priority('villagetext', 100); // after the race modules, which set their towns' texts
+    module_addhook('armortext');
     $table = Database::prefix('creatures');
     foreach (okgplant_components() as $level => $list) {
         foreach ($list as [$name, $weapon, $lose, $win]) {
@@ -452,6 +498,27 @@ function okgplant_dohook(string $hookname, array $args): array
             if (($args['weaponshop'] ?? '') === "MightyE's Weaponry") {
                 $args['weaponshop'] = 'Biltema (tool store)';
             }
+            if (($args['armorshop'] ?? '') === 'Pegasus Armor') {
+                $args['armorshop'] = 'The PPE Room';
+            }
+            $args = okgplant_town($args, (string) $session['user']['location']);
+            break;
+
+        case 'armortext':
+            // The PPE room, by the changing rooms.
+            $args['title'] = 'The PPE Room';
+            $args['desc'] = [
+                "`5The PPE room is a long, bright room next to the changing rooms, shelved from floor to ceiling: gloves in every size, coveralls in plastic bags, boxes of masks and charcoal filters.",
+                "`#Lena`5 runs it. She can tell your glove size from across the room and your shoe size from the way you walk.`n`n",
+            ];
+            $args['tradein'] = [
+                "`5You look along the shelves and wonder which of these you are actually allowed to take.",
+                ["`#Lena`5 glances at your `&%s`5 and says she'll give you `^%s`5 for it, once it has been through the laundry.`0`n`n", $args['tradein'][1][1] ?? '', $args['tradein'][1][2] ?? 0],
+            ];
+            $args['nosuchweapon'] = "`#Lena`5 looks at the empty shelf you are pointing at. \"`#That size has been out since Tuesday. Pick something else.`5\"";
+            $args['tryagain'] = 'Pick something else';
+            $args['notenoughgold'] = "`5You try to slip the `%%s`5 under your jacket while `#Lena`5 is counting filters. She doesn't look up. \"`#Sign for it first. And that one is over your budget.`5\" You put it back on the shelf.";
+            $args['payarmor'] = "`#Lena`5 takes your gold and your old `%%s`5, which goes straight into the laundry bag.`n`nIn return she hands you a brand new `%%s`5, still in its plastic.`n`n\"`@Do I really have to wear the `&%s`@ all the time?`5\" you ask. \"`#Everyone does,`5\" she says. \"`#That's the point.`5\"";
             break;
 
         case 'weaponstext':
