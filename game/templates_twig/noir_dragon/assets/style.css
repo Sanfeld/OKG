@@ -1708,3 +1708,19 @@ body.nd-body::after {
     background: repeating-linear-gradient(-45deg, var(--nd-gold) 0 12px, #111 12px 24px);
     pointer-events: none;
 }
+
+/* Player List (module playerlist). */
+.playerlist__ago { display: block; color: var(--nd-text-dim, #9aa7a1); font-size: 0.8rem; }
+.playerlist__tag { display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; vertical-align: middle; }
+.playerlist__tag--online { background: rgba(var(--nd-accent-rgb), 0.2); color: var(--nd-accent-hi, #7dffbe); }
+.playerlist__tag--dead { background: rgba(255, 90, 90, 0.18); color: #ff8a8a; }
+.playerlist__tag--staff { background: rgba(255, 204, 0, 0.18); color: #ffcc00; }
+.playerlist__tag--locked { background: rgba(160, 160, 160, 0.2); color: #cfcfcf; }
+/* The Player List's column headings become wrapping "sort by" buttons above the cards. */
+.nd-main table.nd-cardtable.playerlist__table > thead { display: block; margin-bottom: 10px; }
+.nd-main table.nd-cardtable.playerlist__table > thead > tr { display: flex; flex-wrap: wrap; gap: 6px; }
+.nd-main table.nd-cardtable.playerlist__table > thead > tr > th {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 22px 4px 10px; border: 1px solid rgba(var(--nd-accent-rgb), 0.3); border-radius: 6px;
+    font-size: 0.82rem; white-space: nowrap; cursor: pointer; position: relative;
+}

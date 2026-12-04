@@ -37,6 +37,10 @@ return [
     'Combat Avenue' => 'The Plant Gate',
     'Store Street' => 'The Shops',
     'Ale Alley' => 'Matrum',
+    // The Player List's headings.
+    'Dragon kills' => 'O3 outages',
+    'Specialty' => 'Work skill',
+    'Race' => 'Job',
     'Blades Boulevard' => 'The Main Road',
     'Market Street' => 'The Shops',
     'Tavern Street' => 'Matrum',
