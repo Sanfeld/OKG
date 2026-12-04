@@ -158,3 +158,4 @@ okgjobs	Races	OKG jobs (instead of races)
 okgspeccutting	Specialties	Specialty - Cutting (OKG)
 okgspecsafety	Specialties	Specialty - Safety (OKG)
 okgspecrigging	Specialties	Specialty - Rigging (OKG)
+playerlist	Administrative	Player List

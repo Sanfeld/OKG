@@ -54,7 +54,7 @@ function Read-SecretsFile([string]$Path) {
 # OKG's own modules: never uninstalled or moved, even when switched off.
 $OwnModules = @(
     'okgplant', 'okgjobs', 'okgspeccutting', 'okgspecsafety', 'okgspecrigging',
-    'claudeconnector', 'gameupdate', 'grottosort', 'staysignedin', 'legacycompat',
+    'claudeconnector', 'playerlist', 'gameupdate', 'grottosort', 'staysignedin', 'legacycompat',
     'nuclearcreatures', 'nuclearevents', 'chernobyl', 'threemile', 'forsmark', 'barseback', 'fukushima', 'dragonstail'
 )
 $OwnSkills = @('okgspeccutting', 'okgspecsafety', 'okgspecrigging')

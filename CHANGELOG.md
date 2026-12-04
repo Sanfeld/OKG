@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.33
+
+- **Player List.** New module **Player List** (Manage Modules → Administrative) adds a page under **Superuser Grotto → Editors**: every account with when it was created and when it was last online (with "3 hours ago" style times), whether it is online, dead, staff or locked, and its level, dragon kills, race, specialty, gold (in hand and in the bank), gems, location and clan. Search it, sort it by any column, and tap a name to open the player in the User Editor. Each player is a card, so it reads well on a phone. (In OKG the headings say O3 outages, Job and Work skill.)
+
 ## 2026.12.32
 
 - **Fixed: a "DataTables warning" pop-up on Manage Modules** when a list was empty (for example after cleaning up, with no uninstalled modules left). An empty list now just says "No modules here."
