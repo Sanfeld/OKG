@@ -226,7 +226,13 @@ class Accounts
 
         if ($bootstrapExists) {
             $em = Bootstrap::getEntityManager();
-            if (self::$accountEntity && self::$accountEntity->getAcctid() === $session['user']['acctid']) {
+            // The cached entity only counts while the entity manager still
+            // manages it: after a clear() a flush would silently skip it.
+            if (
+                self::$accountEntity
+                && self::$accountEntity->getAcctid() === $session['user']['acctid']
+                && $em->contains(self::$accountEntity)
+            ) {
                 $account = self::$accountEntity;
             } else {
                 $account = $em->find(Account::class, $session['user']['acctid']);
