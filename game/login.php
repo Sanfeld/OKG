@@ -271,7 +271,11 @@ if ($name != "") {
                         . "' WHERE acctid=" . (int) $session['user']['acctid']
                     );
                     $session['allowednavs'] = [];
-                    if (!empty($session['user']['restorepage'])) {
+                    if (\Lotgd\DateTime::isNewDay()) {
+                        // A new game day has started: go straight to it.
+                        \Lotgd\Nav::add('', 'newday.php');
+                        header('Location: newday.php');
+                    } elseif (!empty($session['user']['restorepage'])) {
                         \Lotgd\Nav::add('', $session['user']['restorepage']);
                         header("Location: {$session['user']['restorepage']}");
                     }
@@ -286,6 +290,17 @@ if ($name != "") {
                 $location = $session['user']['location'];
                 if ($session['user']['location'] == $iname) {
                     $session['user']['location'] = $vname;
+                }
+
+                // A new game day has started since the last visit: go straight to it,
+                // instead of showing the stored page and jumping to the new day on
+                // the first click. Its Continue link leads on to the stored page.
+                if (\Lotgd\DateTime::isNewDay()) {
+                    $session['allowednavs'] = [];
+                    \Lotgd\Nav::add('', 'newday.php');
+                    header('Location: newday.php');
+                    Accounts::saveUser();
+                    exit();
                 }
 
                 if (!empty($session['user']['restorepage'])) {

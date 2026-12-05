@@ -31,7 +31,7 @@
       - IIS site bound to https://127.0.0.1:<HttpsPort> only, with its own app
         pool identity and a self-signed certificate for cloudflared to talk to
       - The cloudflared service, which publishes the site at https://<HostName>
-      - A scheduled task that runs cron.php every hour as NETWORK SERVICE
+      - A scheduled task that runs cron.php every 5 minutes as NETWORK SERVICE
 
     Generated passwords are written to <DataRoot>\private\setup-secrets.txt,
     readable by Administrators only.
@@ -618,8 +618,8 @@ function Install-Site {
 function Install-CronTask {
     param([switch]$Enable)
     Write-Step 'Scheduling cron.php'
-    $action = New-ScheduledTaskAction -Execute $PhpCli -Argument "-c `"$PhpIni`" `"$(Join-Path $SiteRoot 'cron.php')`"" -WorkingDirectory $SiteRoot
-    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(7) -RepetitionInterval (New-TimeSpan -Hours 1)
+    $action = New-ScheduledTaskAction -Execute $PhpCli -Argument "-c `"$PhpIni`" `"$(Join-Path $SiteRoot 'cron.php')`" 31" -WorkingDirectory $SiteRoot
+    $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(7) -RepetitionInterval (New-TimeSpan -Minutes 5)
     # Resolve NETWORK SERVICE by SID: its name is localized on non-English Windows.
     $netSvc = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-20').Translate([Security.Principal.NTAccount]).Value
     $principal = New-ScheduledTaskPrincipal -UserId $netSvc -LogonType ServiceAccount

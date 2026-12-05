@@ -5,6 +5,12 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.34
+
+- **A smoother new day.**
+  - **Logging in when a new day has started goes straight to the New Day page**, instead of first showing the page you were on and jumping to New Day on your first click. (Continue then takes you on as before.)
+  - **The daily work no longer slows down the first player of each game day.** The server's maintenance task started `cron.php` without saying what to do, so it did nothing, and the cleanup and daily runs happened on a player's page load (with a table locked). The updater now repairs the task to run `cron.php 31` every 5 minutes; `cron.php` does the daily work once per game day, on time, and from then on players never wait for it. New setups get the right task straight away.
+
 ## 2026.12.33
 
 - **Player List.** New module **Player List** (Manage Modules → Administrative) adds a page under **Superuser Grotto → Editors**: every account with when it was created and when it was last online (with "3 hours ago" style times), whether it is online, dead, staff or locked, and its level, dragon kills, race, specialty, gold (in hand and in the bank), gems, location and clan. Search it, sort it by any column, and tap a name to open the player in the User Editor. Each player is a card, so it reads well on a phone. (In OKG the headings say O3 outages, Job and Work skill.)
