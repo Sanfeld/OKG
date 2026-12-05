@@ -190,7 +190,7 @@ function ConvertFrom-SecureString2([SecureString]$Secure) {
 function Initialize-Folders {
     Write-Step 'Preparing folders'
     foreach ($d in @($SiteRoot, $DataRoot, $PrivateDir,
-                     (Join-Path $DataRoot 'cache'), (Join-Path $DataRoot 'sessions'),
+                     (Join-Path $DataRoot 'cache'), (Join-Path $DataRoot 'opcache'), (Join-Path $DataRoot 'sessions'),
                      (Join-Path $DataRoot 'tmp'), (Join-Path $DataRoot 'logs'))) {
         New-Item -ItemType Directory -Force -Path $d | Out-Null
     }
@@ -346,6 +346,8 @@ function Write-PhpIni {
         'opcache.max_accelerated_files'   = '20000'
         'opcache.validate_timestamps'     = '1'
         'opcache.revalidate_freq'         = '2'
+        # Compiled code also kept on disk, so a restart starts warm.
+        'opcache.file_cache'              = "`"$(Join-Path $DataRoot 'opcache')`""
         # Real visitor IP behind Cloudflare Tunnel (see cloudflare-real-ip.php).
         'auto_prepend_file'       = "`"$(Join-Path $DataRoot 'cloudflare-real-ip.php')`""
     }
@@ -505,6 +507,11 @@ function Install-AppPool {
     Set-ItemProperty $pool -Name managedRuntimeVersion -Value ''
     Set-ItemProperty $pool -Name processModel.identityType -Value 'ApplicationPoolIdentity'
     Set-ItemProperty $pool -Name processModel.loadUserProfile -Value $false
+    # Always warm: never stopped for being idle, recycled at 04:30 rather than every 29 h.
+    Set-ItemProperty $pool -Name startMode -Value 'AlwaysRunning'
+    Set-ItemProperty $pool -Name processModel.idleTimeout -Value ([TimeSpan]::Zero)
+    Set-ItemProperty $pool -Name recycling.periodicRestart.time -Value ([TimeSpan]::Zero)
+    Set-ItemProperty $pool -Name recycling.periodicRestart.schedule -Value @{ value = '04:30:00' }
     Write-Ok "App pool '$AppPoolName' (no managed code, own identity)"
 }
 
@@ -540,7 +547,7 @@ function Set-GamePermissions {
         "${SID_ADMINS}:(OI)(CI)F", "${SID_SYSTEM}:(OI)(CI)F",
         "${PoolAccount}:RX", "${SID_NETSVC}:RX")
     Set-Acl2 (Join-Path $DataRoot 'cloudflare-real-ip.php') @('/grant:r', "${PoolAccount}:RX", "${SID_NETSVC}:RX")
-    foreach ($d in 'cache', 'sessions', 'tmp', 'logs') {
+    foreach ($d in 'cache', 'opcache', 'sessions', 'tmp', 'logs') {
         Set-Acl2 (Join-Path $DataRoot $d) @('/grant:r', "${PoolAccount}:(OI)(CI)M", "${SID_NETSVC}:(OI)(CI)M")
     }
     # Re-assert the private folder after the data root's inheritance change.
@@ -557,7 +564,7 @@ function Install-Site {
     if (-not (Get-WebConfiguration -PSPath $psPath -Filter $fcgiFilter)) {
         Add-WebConfiguration -PSPath $psPath -Filter 'system.webServer/fastCgi' -Value @{
             fullPath = $PhpCgi; maxInstances = 0; instanceMaxRequests = 10000
-            activityTimeout = 70; requestTimeout = 90; idleTimeout = 300
+            activityTimeout = 70; requestTimeout = 90; idleTimeout = 86400
         }
         Add-WebConfiguration -PSPath $psPath -Filter "$fcgiFilter/environmentVariables" -Value @{ name = 'PHPRC'; value = $PhpDir }
         Add-WebConfiguration -PSPath $psPath -Filter "$fcgiFilter/environmentVariables" -Value @{ name = 'PHP_FCGI_MAX_REQUESTS'; value = '10000' }

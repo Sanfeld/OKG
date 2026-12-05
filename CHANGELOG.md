@@ -5,6 +5,15 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.35
+
+- **A faster server.** On its next run the updater applies these once (players see a few seconds' pause while the game restarts):
+  - **The game stays warm.** The IIS app pool is always running and no longer shuts down after 20 quiet minutes; PHP's workers stay up for a quiet day instead of 5 minutes; and the pool's routine restart moves from every 29 hours to 04:30. Before, the first player after a quiet spell waited while PHP started and compiled the whole game again.
+  - **OPcache also keeps compiled code on disk** (`data\opcache`), so even after a restart or an update the game does not start cold.
+  - **IIS warms the game up itself** after every start: the updater installs Windows Server's **Application Initialization** feature and has IIS load the home page, so no player is the first.
+  - **The game's own data cache is on** (settings, module hooks and similar lookups are kept in `data\cache` instead of read from the database on every page).
+- New setups get all of this straight away.
+
 ## 2026.12.34
 
 - **A smoother new day.**

@@ -466,6 +466,83 @@ function Repair-CronTask {
     }
 }
 
+# One-time speed-ups (2026.12.28). They keep PHP warm between players and let
+# the game cache its own lookups. Runs once; delete data\private\perf-tuned.txt
+# to run it again.
+function Repair-Performance {
+    $marker = Join-Path $Private 'perf-tuned.txt'
+    if ((Test-Path -LiteralPath $marker) -and ((Get-Content -LiteralPath $marker -Raw).Trim() -eq '1')) { return }
+    Import-Module WebAdministration
+    $apphost = 'MACHINE/WEBROOT/APPHOST'
+    $data = Join-Path $Root 'data'
+    $poolAccount = "IIS AppPool\$AppPool"
+
+    # 1. App pool: always running, never shut down for being idle, recycled at
+    #    04:30 instead of every 29 hours (a recycle empties OPcache).
+    $pool = "IIS:\AppPools\$AppPool"
+    Set-ItemProperty $pool -Name startMode -Value 'AlwaysRunning'
+    Set-ItemProperty $pool -Name processModel.idleTimeout -Value ([TimeSpan]::Zero)
+    Set-ItemProperty $pool -Name recycling.periodicRestart.time -Value ([TimeSpan]::Zero)
+    Set-ItemProperty $pool -Name recycling.periodicRestart.schedule -Value @{ value = '04:30:00' }
+
+    # 2. FastCGI: php-cgi processes hold the compiled code; keep them for a
+    #    quiet day instead of 5 minutes.
+    $cgi = Join-Path (Split-Path $PhpExe) 'php-cgi.exe'
+    $fcgi = "system.webServer/fastCgi/application[@fullPath='$cgi']"
+    if (Get-WebConfiguration -PSPath $apphost -Filter $fcgi) {
+        Set-WebConfigurationProperty -PSPath $apphost -Filter $fcgi -Name idleTimeout -Value 86400
+    }
+
+    # 3. OPcache file cache: compiled code also kept on disk, so a restart
+    #    starts warm instead of compiling every file again.
+    $oc = Join-Path $data 'opcache'
+    if (-not (Test-Path -LiteralPath $oc)) { New-Item -ItemType Directory -Path $oc -Force | Out-Null }
+    & icacls.exe $oc /grant:r "${poolAccount}:(OI)(CI)M" | Out-Null
+    $ini = Join-Path (Split-Path $PhpExe) 'php.ini'
+    if ((Test-Path -LiteralPath $ini) -and -not (Select-String -LiteralPath $ini -Pattern '^\s*opcache\.file_cache\s*=' -Quiet)) {
+        Add-Content -LiteralPath $ini -Value "opcache.file_cache = `"$oc`""
+    }
+
+    # 4. The game's own data cache (settings, module hooks, ...) in data\cache.
+    $dbc = Join-Path $Game 'dbconnect.php'
+    if (Test-Path -LiteralPath $dbc) {
+        $text = [IO.File]::ReadAllText($dbc)
+        $new = $text
+        if ($new -match "'DB_DATACACHEPATH'\s*=>\s*''") {
+            $cachePhp = (Join-Path $data 'cache').Replace('\', '\\')
+            $new = [regex]::Replace($new, "('DB_DATACACHEPATH'\s*=>\s*)''", { param($m) $m.Groups[1].Value + "'" + $cachePhp + "'" })
+        }
+        $new = [regex]::Replace($new, "('DB_USEDATACACHE'\s*=>\s*)(0|false)\b", '${1}1')
+        if ($new -ne $text) {
+            [IO.File]::WriteAllText($dbc, $new, (New-Object Text.UTF8Encoding($false)))
+            Write-Log 'Turned on the game data cache'
+        }
+    }
+
+    # 5. Application Initialization (an IIS feature): IIS loads the home page
+    #    itself after every start, so the first player never waits for it.
+    $site = Get-Website | Where-Object { $_.physicalPath -eq $Game } | Select-Object -First 1
+    $feature = Get-Command Get-WindowsFeature -ErrorAction SilentlyContinue
+    if ($site -and $feature) { try {
+        if (-not (Get-WindowsFeature -Name Web-AppInit).Installed) {
+            Install-WindowsFeature -Name Web-AppInit | Out-Null
+            Write-Log 'Installed the IIS Application Initialization feature'
+        }
+        if ((Get-WindowsFeature -Name Web-AppInit).Installed) {
+            Set-ItemProperty "IIS:\Sites\$($site.Name)" -Name applicationDefaults.preloadEnabled -Value $true
+            $ai = 'system.webServer/applicationInitialization'
+            Set-WebConfigurationProperty -PSPath $apphost -Location $site.Name -Filter $ai -Name doAppInitAfterRestart -Value $true
+            if (-not (Get-WebConfiguration -PSPath $apphost -Location $site.Name -Filter "$ai/add[@initializationPage='/index.php']")) {
+                Add-WebConfigurationProperty -PSPath $apphost -Location $site.Name -Filter $ai -Name '.' -Value @{ initializationPage = '/index.php' }
+            }
+        }
+    } catch { Write-Log "Could not set up the IIS warm-up: $($_.Exception.Message)" } }
+
+    if ((Get-WebAppPoolState -Name $AppPool).Value -eq 'Started') { Restart-WebAppPool -Name $AppPool }
+    Set-Content -LiteralPath $marker -Value '1'
+    Write-Log 'Speed-ups applied: always-on app pool, warm PHP, OPcache file cache, data cache, warm-up'
+}
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -482,6 +559,7 @@ try {
     }
 
     try { Repair-CronTask } catch { Write-Log "Could not check the maintenance task: $($_.Exception.Message)" }
+    try { Repair-Performance } catch { Write-Log "Could not apply the speed-ups: $($_.Exception.Message)" }
 
     # 1. Requests from the game's page, oldest first (each read once, then removed).
     #    Switches and checks are all applied; of update/rollback, the last one wins.
