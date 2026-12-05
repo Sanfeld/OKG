@@ -440,6 +440,33 @@ function Invoke-Rollback([string]$Why) {
 }
 
 # ---------------------------------------------------------------------------
+# The game's maintenance task (cron.php)
+# ---------------------------------------------------------------------------
+# Older setups started cron.php without telling it what to do, so it did
+# nothing and the first player of each game day waited for the daily work.
+# Make the task run "cron.php 31" (new day, database, comments, characters,
+# realtime) every 5 minutes; cron.php itself does the daily work only once per
+# game day. Changes nothing when the task is already right.
+function Repair-CronTask {
+    $cron = Join-Path $Game 'cron.php'
+    $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
+        @($_.Actions | Where-Object { $_.Arguments -and $_.Arguments.Contains($cron) }).Count -gt 0
+    })
+    foreach ($t in $tasks) {
+        $a = @($t.Actions | Where-Object { $_.Arguments -and $_.Arguments.Contains($cron) })[0]
+        $trig = @($t.Triggers)[0]
+        $argsOk = $a.Arguments -match 'cron\.php"?\s+31\s*$'
+        $every5 = $trig -and $trig.Repetition -and $trig.Repetition.Interval -eq 'PT5M'
+        if ($argsOk -and $every5) { continue }
+        $newArgs = ($a.Arguments -replace '(cron\.php"?)\s+\d+\s*$', '$1').TrimEnd() + ' 31'
+        $action = New-ScheduledTaskAction -Execute $a.Execute -Argument $newArgs -WorkingDirectory $a.WorkingDirectory
+        $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+        Set-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -Action $action -Trigger $trigger | Out-Null
+        Write-Log "Maintenance task '$($t.TaskName)' now runs cron.php 31 every 5 minutes"
+    }
+}
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 $mutex = New-Object Threading.Mutex($false, 'Global\OKGUpdater')
@@ -453,6 +480,8 @@ try {
         Write-Log 'Found the maintenance page still on from an earlier run; turning it off'
         try { Exit-Maintenance } catch { Remove-Item -LiteralPath $MaintenanceFlag -Force -ErrorAction SilentlyContinue }
     }
+
+    try { Repair-CronTask } catch { Write-Log "Could not check the maintenance task: $($_.Exception.Message)" }
 
     # 1. Requests from the game's page, oldest first (each read once, then removed).
     #    Switches and checks are all applied; of update/rollback, the last one wins.

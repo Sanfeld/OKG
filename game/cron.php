@@ -129,8 +129,19 @@ if (!$result) {
 
 /* Prevent execution if no value has been entered... if it is a wrong value, it will still break!*/
 if ($result) {
-    $settings->saveSetting('newdaySemaphore', gmdate('Y-m-d H:i:s'));
-    if ($executionstyle & CRON_NEWDAY) {
+    // Only do the daily work once per game day: when the game day has changed
+    // since the last run (the task can run every few minutes, so the day
+    // turns over on time without a player having to wait for it).
+    $lastDay = gmdate('Ymd', \Lotgd\DateTime::convertGameTime(strtotime($settings->getSetting('newdaySemaphore', DATETIME_DATEMIN) . ' +0000')));
+    $newGameDay = $lastDay !== gmdate('Ymd', \Lotgd\DateTime::gameTime());
+    if ($newGameDay) {
+        $settings->saveSetting('newdaySemaphore', gmdate('Y-m-d H:i:s'));
+    }
+    if (($executionstyle & CRON_NEWDAY) && ! $settings->getSetting('newdaycron', 0)) {
+        // This task does the daily work now, so players no longer wait for it.
+        $settings->saveSetting('newdaycron', 1);
+    }
+    if (($executionstyle & CRON_NEWDAY) && $newGameDay) {
         Newday::runOnce();
     }
     if ($executionstyle & CRON_DBCLEANUP) {
@@ -144,10 +155,10 @@ if ($result) {
             Newday::dbCleanup();
         }
     }
-    if ($executionstyle & CRON_COMMENTCLEANUP) {
+    if (($executionstyle & CRON_COMMENTCLEANUP) && $newGameDay) {
         Newday::commentCleanup();
     }
-    if ($executionstyle & CRON_CHARCLEANUP) {
+    if (($executionstyle & CRON_CHARCLEANUP) && $newGameDay) {
         Newday::charCleanup();
     }
     if (($executionstyle & CRON_REALTIME) && Realtime::enabled()) {
