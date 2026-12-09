@@ -259,6 +259,9 @@ function okgplant_towns(): void
 {
     $acc = Database::prefix('accounts');
     foreach (['racehuman' => 'Oskarshamn', 'raceelf' => 'Figeholm', 'racedwarf' => 'Äspö'] as $mod => $town) {
+        if (!file_exists(__DIR__ . "/$mod.php")) {
+            continue; // archived (OKG has jobs instead of races): nothing to rename
+        }
         $old = (string) get_module_setting('villagename', $mod);
         set_module_setting('villagename', $town, $mod);
         if ($old !== '' && $old !== $town) {
