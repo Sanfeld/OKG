@@ -27,7 +27,7 @@ declare(strict_types=1);
 
 use Lotgd\Random;
 
-const NUCLEAR_EVENTS = ['chernobyl', 'threemile', 'forsmark', 'barseback', 'fukushima', 'dragonstail'];
+const NUCLEAR_EVENTS = ['chernobyl', 'threemile', 'forsmark', 'barseback', 'fukushima', 'dragonstail', 'okgconcrete', 'okgasbestos'];
 
 /** Module info shared by all the events. */
 function nuclear_moduleinfo(string $name, array $defaults): array

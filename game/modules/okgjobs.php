@@ -14,7 +14,15 @@ declare(strict_types=1);
  *    from every fight.
  *  - Waste: the Waste department's own; the right box is pointed out after
  *    each win, and sorting right pays double.
- *  - Demolition: heavy cutting all day; two extra fights in O1 every day.
+ *  - Demolition: pipes, steel, floors and grating; two extra fights in O1
+ *    every day, and metal pieces defend less.
+ *  - Concrete Cutter: wire saw, core drill and wall saw; concrete pieces
+ *    defend less, and the best odds in "Through the wall" (okgconcrete).
+ *  - Asbestos Abatement: tents, negative pressure and full PPE; PPE protects
+ *    better, and the best odds and double cleanup work with asbestos
+ *    (okgasbestos).
+ *
+ * Every player may change job once (a link in Simpevarp's Info section).
  *
  * The jobs work through the game's race slots (chooserace, setrace, ...), so
  * installing this switches the fantasy race modules off and asks everyone
@@ -38,6 +46,14 @@ function okgjobs_getmoduleinfo(): array
             'rp' => 'Radiation Protection: SMA and MLA pieces hit less hard by %,range,0,50,5|20',
             'logistics' => 'Logistics: more gold from every fight in %,range,0,100,5|25',
             'demolition' => 'Demolition: extra fights in O1 every day,range,0,5,1|2',
+            'metal' => 'Demolition: metal pieces (pipes / steel / floors / grating) defend less by %,range,0,50,5|20',
+            'concrete' => 'Concrete Cutter: concrete pieces defend less by %,range,0,50,5|20',
+            'abatement' => 'Asbestos Abatement: PPE protects better by %,range,0,50,5|15',
+            'switch' => 'Every player may change job once?,bool|1',
+        ],
+        'prefs' => [
+            'OKG jobs,title',
+            'switched' => 'Has used the one job change,bool|0',
         ],
     ];
 }
@@ -50,13 +66,15 @@ function okgjobs_list(): array
         'Radiation Protection' => ['`$Radiation Protection`0', 'The red helmet. You measure before anyone else touches anything, and you can read a dose rate the way others read a clock.', 'SMA and MLA pieces hit you less hard, and a wrong sort costs you half the dose.'],
         'Logistics' => ['`@Logistics`0', 'Boxes, lifts, trucks and transport papers. Nothing leaves O1 without passing through your hands.', 'You earn more gold from every fight: you know what everything is worth.'],
         'Waste' => ['`2Waste`0', "The Waste department's own. Free class, DFA, SMA or MLA: you can tell at a glance.", 'After each win you are shown the right box, and sorting right pays double.'],
-        'Demolition' => ['`&Demolition`0', 'Saws, torches and hydraulic shears from morning to night. Concrete is just stone that has not met you yet.', 'You get extra fights in O1 every day.'],
+        'Demolition' => ['`&Demolition`0', 'Plasma cutters, torches and shears from morning to night. Pipe, beam, floor or grating: if it is metal, it comes out.', 'You get extra fights in O1 every day, and metal pieces defend less against you.'],
+        'Concrete Cutter' => ['`7Concrete Cutter`0', 'Wire saw, core drill and wall saw. Walls, slabs and shielding come out in tidy blocks.', 'Concrete pieces defend less against you, and you scan before you cut: the best odds when a wall has to be opened.'],
+        'Asbestos Abatement' => ['`#Asbestos Abatement`0', 'Tents, negative pressure and full PPE. When something old and fibrous turns up, you are the one they call.', 'Your PPE protects you better, you build a tent in half the time, and your asbestos cleanup counts double.'],
     ];
 }
 
 function okgjobs_install(): bool
 {
-    foreach (['chooserace', 'setrace', 'newday', 'charstats', 'racenames'] as $hook) {
+    foreach (['chooserace', 'setrace', 'newday', 'charstats', 'racenames', 'village'] as $hook) {
         module_addhook($hook);
     }
     // After the plant module, which sets the waste class on each piece.
@@ -109,6 +127,11 @@ function okgjobs_dohook(string $hookname, array $args): array
             if (isset($jobs[$job])) {
                 [$label, , $good] = $jobs[$job];
                 output("`7You sign the contract: you work in %s`7 at OKG.`n`^%s`0`n", $label, $good);
+                if ($job === 'Asbestos Abatement') {
+                    okgjobs_ppebuff();
+                } else {
+                    strip_buff('okgjobs_ppe');
+                }
                 $session['user']['location'] = (string) getsetting('villagename', 'Simpevarp');
             }
             break;
@@ -121,6 +144,9 @@ function okgjobs_dohook(string $hookname, array $args): array
             break;
 
         case 'newday':
+            if ($job === 'Asbestos Abatement') {
+                okgjobs_ppebuff();
+            }
             if ($job === 'Demolition') {
                 $extra = (int) get_module_setting('demolition');
                 if ($extra > 0) {
@@ -128,6 +154,15 @@ function okgjobs_dohook(string $hookname, array $args): array
                     $args['turnstoday'] .= ", Job (Demolition): $extra";
                     output("`n`&Demolition starts early: you get `^%s extra`& fights in O1 today.`n`0", $extra);
                 }
+            }
+            break;
+
+        case 'village':
+            if (isset($jobs[$job]) && get_module_setting('switch') && !get_module_pref('switched')) {
+                tlschema($args['schemas']['infonav']);
+                addnav($args['infonav']);
+                tlschema();
+                addnav('Change job (once)', 'runmodule.php?module=okgjobs&op=switch');
             }
             break;
 
@@ -145,6 +180,16 @@ function okgjobs_dohook(string $hookname, array $args): array
                 $f = 1 - (int) get_module_setting('rp') / 100;
                 $args['creatureattack'] = (int) max(1, round((float) $args['creatureattack'] * $f));
                 output("`\$You know these readings by heart and keep your distance where it counts.`0`n");
+            } elseif (in_array($job, ['Demolition', 'Concrete Cutter'], true) && $plant && function_exists('okgplant_material')) {
+                $material = okgplant_material((string) ($args['creaturename'] ?? ''));
+                $want = $job === 'Demolition' ? 'metal' : 'concrete';
+                if ($material === $want) {
+                    $f = 1 - (int) get_module_setting($want) / 100;
+                    $args['creaturedefense'] = (int) max(1, round((float) $args['creaturedefense'] * $f));
+                    output($want === 'metal'
+                        ? "`&Metal. Your kind of job: you know exactly where to cut.`0`n"
+                        : "`7Concrete. You set up the saw, check the rebar and cut it in clean blocks.`0`n");
+                }
             } elseif ($job === 'Logistics') {
                 $f = 1 + (int) get_module_setting('logistics') / 100;
                 $args['creaturegold'] = (int) round((float) ($args['creaturegold'] ?? 0) * $f);
@@ -152,4 +197,58 @@ function okgjobs_dohook(string $hookname, array $args): array
             break;
     }
     return $args;
+}
+
+/** Asbestos Abatement: full PPE discipline, all day. */
+function okgjobs_ppebuff(): void
+{
+    apply_buff('okgjobs_ppe', [
+        'name' => '`#PPE discipline',
+        'rounds' => -1,
+        'defmod' => 1 + (int) get_module_setting('abatement', 'okgjobs') / 100,
+        'allowinpvp' => 1,
+        'allowintrain' => 1,
+        'schema' => 'module-okgjobs',
+    ]);
+}
+
+/** The one job change: pick a new job; the old perk goes, the new one comes. */
+function okgjobs_run(): void
+{
+    global $session;
+    $jobs = okgjobs_list();
+    $job = (string) ($session['user']['race'] ?? '');
+    page_header('Change job');
+    if (!get_module_setting('switch') || get_module_pref('switched') || !isset($jobs[$job])) {
+        output("`7HR shakes their head: `&\"You have already changed job once. You are a %s`& now.\"`0`n", $jobs[$job][0] ?? $job);
+    } elseif ((string) httpget('to') !== '' && isset($jobs[(string) httpget('to')]) && (string) httpget('to') !== $job) {
+        $to = (string) httpget('to');
+        $session['user']['race'] = $to;
+        set_module_pref('switched', 1);
+        if ($to === 'Asbestos Abatement') {
+            okgjobs_ppebuff();
+        } else {
+            strip_buff('okgjobs_ppe');
+        }
+        debuglog("changed job from $job to $to");
+        output("`7HR stamps the form. From today you work in %s`7.`n`^%s`0`n", $jobs[$to][0], $jobs[$to][2]);
+    } else {
+        output("`7HR slides a form across the desk: `&\"One change, and then that is your job. Think it over.\"`n`n`7You work in %s`7 now.`n`n", $jobs[$job][0]);
+        addnav('New job');
+        foreach ($jobs as $j => [$label, $desc, $good]) {
+            if ($j === $job) {
+                continue;
+            }
+            $link = 'runmodule.php?module=okgjobs&op=switch&to=' . rawurlencode($j);
+            rawoutput("<p class='okgjobs-choice'><a href='" . htmlspecialchars($link, ENT_QUOTES) . "'>");
+            output_notl('`b%s`b', $label);
+            rawoutput('</a><br>');
+            output('`7%s `^%s`0', $desc, $good);
+            rawoutput('</p>');
+            addnav($label, $link);
+        }
+    }
+    addnav('Navigation');
+    villagenav();
+    page_footer();
 }
