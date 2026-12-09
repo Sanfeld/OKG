@@ -5,6 +5,14 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.42
+
+- **A three-row bottom menu on phones, in three styles to choose from.** Tap the gear at the end of the dock (or use **Bottom menu** at the end of the Travel menu) to pick one; the choice is kept on the phone.
+  - **Row 1** appears only when there is something to do right now: the Waste department's boxes after an O1 win, or a waiting **Revenge**.
+  - **Row 2** is what this place offers, as before: Hunt and Heal in O1, the shops in Simpevarp, and so on.
+  - **Row 3** is the style you choose. **A, Do, go, home** (the default): fixed places such as Simpevarp, O1, Biltema and the PPE Room, plus More. **B, Your places**: the places you open most on this phone, plus More. **C, Tabs**: the Travel menu's sections as tabs; a tab fills row 2 with its places.
+  - The page leaves room for however tall the dock is, so nothing hides behind it.
+
 ## 2026.12.41
 
 - **Back to work after sorting.** The sorting page now has O1's own links, so the phone dock shows Hunt, Slum, Thrill and Heal again straight after you sort a box -- no detour through "Back to O1".
