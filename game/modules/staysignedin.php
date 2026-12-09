@@ -52,6 +52,7 @@ function staysignedin_getmoduleinfo(): array
             'days' => 'Days a device stays signed in without being used,range,7,365,1|60',
             'allowsu' => 'Allow it for staff accounts (superusers)?,bool|1',
             'autoapp' => 'In the installed app, continue automatically?,bool|1',
+            'trace' => 'Note iPhone and iPad logins in the game log (category iphone-login) to find login problems?,bool|1',
         ],
         'prefs' => [
             'Stay signed in,title',
@@ -202,12 +203,40 @@ function staysignedin_allowed(array $acct): bool
 
 /* ------------------------------------------------------------------------ */
 
+/**
+ * iPhone and iPad login trace: what the login page and the login saw, in the
+ * game log (category iphone-login). One line per step, no passwords, no
+ * cookie values -- only whether they came back. A home-screen app has no
+ * "Safari/" in its user agent.
+ */
+function staysignedin_trace(string $what): void
+{
+    $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    if (!get_module_setting('trace', 'staysignedin') || !preg_match('/iPhone|iPad|iPod/', $ua)) {
+        return;
+    }
+    $ios = preg_match('/OS (\d+)[_.](\d+)/', $ua, $m) ? "iOS {$m[1]}.{$m[2]}" : 'iOS';
+    $where = str_contains($ua, 'Safari/') ? (preg_match('/CriOS|FxiOS|EdgiOS/', $ua) ? 'other browser' : 'Safari') : 'home-screen app';
+    $host = (string) ($_SERVER['HTTP_HOST'] ?? '');
+    $line = sprintf(
+        '%s | %s, %s, %s | session cookie: %s | remember cookie: %s',
+        $what,
+        $ios,
+        $where,
+        $host,
+        isset($_COOKIE[session_name()]) ? 'yes' : 'no',
+        isset($_COOKIE[STAYSIGNEDIN_COOKIE]) ? 'yes' : 'no'
+    );
+    gamelog($line, 'iphone-login');
+}
+
 function staysignedin_dohook(string $hookname, array $args): array
 {
     global $session;
 
     switch ($hookname) {
         case 'index':
+            staysignedin_trace('login page shown');
             // The login page: turn a valid cookie into a one-tap login.
             $c = staysignedin_cookie();
             if ($c === null) {
@@ -255,6 +284,7 @@ function staysignedin_dohook(string $hookname, array $args): array
             break;
 
         case 'player-login':
+            staysignedin_trace('logged in as ' . (string) ($session['user']['login'] ?? '?') . (Http::post('staysignedin') === '1' ? ' (stay signed in ticked)' : ''));
             $acctid = (int) ($session['user']['acctid'] ?? 0);
             $used = $session['staysignedin'] ?? null;
             unset($session['staysignedin']);

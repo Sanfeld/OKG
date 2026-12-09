@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.46
+
+- **iPhone login trace, to find the iPhone login loop.** The Stay signed in module now notes each iPhone and iPad login step in the game log (category **iphone-login**): the login page shown and each login, with the iOS version, Safari or the home-screen app, the address used, and whether the login cookies came back. No passwords or cookie values are kept. It can be turned off in the module's settings.
+
 ## 2026.12.45
 
 - **Duel challenges you can't miss.** A challenge now arrives as a pulsing red button in the header (**⚔ Answer**) instead of a line of text, and on phones as a big **⚔ Duel challenge** button in row 1 of the dock, on any page. One tap opens the challenge.
