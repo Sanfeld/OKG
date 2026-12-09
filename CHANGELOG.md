@@ -5,6 +5,13 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.52
+
+- **New module: the O1 exit scanner** (*O1 exit scanner*, category Forest). Inside and outside are two zones now: whoever goes from O1 to Simpevarp, Health, the shops, the trainer... steps into the contamination scanner first.
+  - **The risk builds up during a shift:** a starting 2%, +10% for every box the Waste department sends back, +5% for every piece left unsorted, +2% per SMA and +4% per MLA piece handled since the last scan. Better PPE from the PPE Room takes up to 40% of it off, Radiation Protection half; it never goes over 75%. While in O1 it shows in the stats as **Contamination risk**.
+  - **What the scanner finds:** **green light** (through; a clean streak, with a bonus and a news line every 10 in a row) -- **clothing** (off with the coverall: new work clothes for 20 gold per level, or a turn without the gold) -- **skin** (the display says where; wash the right place and you are through, every wrong guess costs a turn and beeps again) -- **over the limit** (quarantine at Radiation Protection: the day's turns are gone, O1 is closed to you until tomorrow, and it makes the news).
+  - Clean scans, streaks, contaminations and quarantines are counted per player. Every number, and which pages count as outside, is a setting.
+
 ## 2026.12.51
 
 - **The asbestos cleanup is adjustable, and quicker.** In the module's settings (*The packed penetration*): how much cleanup is needed -- **a fixed number of turns** (30 by default, enough for a small crew in an evening) or **turns per active player** (6 by default) -- and the safety net, now in **real hours** (12 by default) instead of game days. Changes count at once, also for an O1 that is already sealed; lower the target below the work already done and O1 reopens straight away.
