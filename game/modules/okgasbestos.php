@@ -16,7 +16,9 @@ declare(strict_types=1);
  *      - "Join the asbestos cleanup" at the Plant Gate: every turn spent
  *        there fills a shared bar (Asbestos Abatement counts double) and pays
  *        a little; when the bar is full, an air measurement reopens O1;
- *      - safety net: O1 reopens by itself after two game days;
+ *      - how much cleanup is needed is a setting: a fixed number of turns
+ *        (30 by default) or turns per active player; changes count at once;
+ *      - safety net: O1 reopens by itself after 12 hours (a setting);
  *      - the player who caused it must pass the HSE course "Asbestos
  *        awareness" before working in O1 again (one try per game day).
  *  - Walk away and report it.
@@ -43,14 +45,17 @@ function okgasbestos_getmoduleinfo(): array
             'The packed penetration,title',
             'chance' => 'Chance (as the other O1 events),range,0,100,5|40',
             'minlevel' => 'Lowest level to get it,range,1,15,1|3',
-            'perplayer' => 'Cleanup: turns needed per player active in the last day,range,5,100,5|20',
-            'gamedays' => 'Safety net: O1 reopens by itself after this many game days,range,1,10,1|2',
+            'Asbestos cleanup (changes count at once / also for a sealed O1),title',
+            'targetmode' => 'How much cleanup is needed,enum,fixed,A fixed number of turns,perplayer,Turns per player active in the last day|fixed',
+            'fixedturns' => 'Fixed: turns of cleanup needed in total,range,5,200,5|30',
+            'perplayer' => 'Per player: turns of cleanup per active player,range,1,50,1|6',
+            'safetyhours' => 'Safety net: O1 reopens by itself after this many hours,range,1,72,1|12',
             'O1 sealed (untick to reopen O1 at once),title',
             'sealed' => 'O1 sealed with asbestos?,bool|0',
             'sealedat' => 'Sealed at (unix time),int|0',
             'sealedby' => 'Sealed by,viewonly|',
             'progress' => 'Cleanup done (turns),int|0',
-            'target' => 'Cleanup needed (turns),int|0',
+            'active' => 'Players active when it was sealed,viewonly|0',
         ],
         'prefs' => [
             'The packed penetration,title',
@@ -88,13 +93,33 @@ function okgasbestos_sealed(): bool
     if (!get_module_setting('sealed', 'okgasbestos')) {
         return false;
     }
-    $hoursPerDay = 24 / max(1, (int) getsetting('daysperday', 4));
-    $limit = (int) get_module_setting('sealedat', 'okgasbestos') + (int) round(max(1, (int) get_module_setting('gamedays', 'okgasbestos')) * $hoursPerDay * 3600);
-    if (time() >= $limit) {
-        okgasbestos_reopen('The safety net: after two game days the air measurements came back clean and O1 was reopened.');
+    if ((int) get_module_setting('progress', 'okgasbestos') >= okgasbestos_target()) {
+        // The target was lowered below the work already done.
+        okgasbestos_reopen('The cleanup was enough after all: the air measurements came back clean, and O1 was reopened.');
+        return false;
+    }
+    if (okgasbestos_secondsleft() <= 0) {
+        okgasbestos_reopen('The air measurements came back clean on their own, and O1 was reopened.');
         return false;
     }
     return true;
+}
+
+/** Seconds until the safety net reopens O1 by itself. */
+function okgasbestos_secondsleft(): int
+{
+    $hours = max(1, (int) get_module_setting('safetyhours', 'okgasbestos'));
+    return (int) get_module_setting('sealedat', 'okgasbestos') + $hours * 3600 - time();
+}
+
+/** Turns of cleanup needed, from the settings as they are now. */
+function okgasbestos_target(): int
+{
+    if ((string) get_module_setting('targetmode', 'okgasbestos') === 'perplayer') {
+        $active = max(1, (int) get_module_setting('active', 'okgasbestos'));
+        return max(1, $active * max(1, (int) get_module_setting('perplayer', 'okgasbestos')));
+    }
+    return max(1, (int) get_module_setting('fixedturns', 'okgasbestos'));
 }
 
 function okgasbestos_reopen(string $why): void
@@ -115,7 +140,7 @@ function okgasbestos_seal(): void
     set_module_setting('sealedat', time(), 'okgasbestos');
     set_module_setting('sealedby', (string) $session['user']['name'], 'okgasbestos');
     set_module_setting('progress', 0, 'okgasbestos');
-    set_module_setting('target', max(10, $active * (int) get_module_setting('perplayer', 'okgasbestos')), 'okgasbestos');
+    set_module_setting('active', $active, 'okgasbestos');
     Database::query('DELETE FROM ' . Database::prefix('module_userprefs') . " WHERE modulename = 'okgasbestos' AND setting = 'helped'");
     set_module_pref('course', 1, 'okgasbestos');
     addnews('`$ASBESTOS IN O1.`0 %s`7 pulled out old packing without a tent. O1 is sealed until it is cleaned up.', $session['user']['name']);
@@ -299,7 +324,7 @@ function okgasbestos_run(): void
                 break;
             }
             $progress = (int) get_module_setting('progress');
-            $target = max(1, (int) get_module_setting('target'));
+            $target = okgasbestos_target();
             $work = (int) httpget('work');
             if ($op === 'cleanup' && $work > 0) {
                 $work = min($work, (int) $session['user']['turns']);
@@ -331,8 +356,7 @@ function okgasbestos_run(): void
             $pct = (int) floor(min(100, $progress * 100 / $target));
             rawoutput("<div class='okgasbestos-bar' role='progressbar' aria-valuenow='$pct' aria-valuemin='0' aria-valuemax='100' style='border:1px solid #ff7f6e;height:18px;margin:6px 0 4px'><div style='width:$pct%;height:100%;background:#ff7f6e'></div></div>");
             output("`7Cleanup: `&%s of %s`7 turns of work done (%s%%).`n", $progress, $target, $pct);
-            $hoursPerDay = 24 / max(1, (int) getsetting('daysperday', 4));
-            $left = (int) get_module_setting('sealedat') + (int) round(max(1, (int) get_module_setting('gamedays')) * $hoursPerDay * 3600) - time();
+            $left = okgasbestos_secondsleft();
             output("`7If nobody finishes it, the air measurements will reopen O1 by themselves in about %s hours.`n`n", max(1, (int) ceil($left / 3600)));
             output("`7Every turn you put in pays a little, and brings O1 closer to opening.%s`0`n", $job === 'Asbestos Abatement' ? ' `#As Asbestos Abatement, your turns count double.' : '');
             if ((int) get_module_pref('helped') > 0) {

@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.51
+
+- **The asbestos cleanup is adjustable, and quicker.** In the module's settings (*The packed penetration*): how much cleanup is needed -- **a fixed number of turns** (30 by default, enough for a small crew in an evening) or **turns per active player** (6 by default) -- and the safety net, now in **real hours** (12 by default) instead of game days. Changes count at once, also for an O1 that is already sealed; lower the target below the work already done and O1 reopens straight away.
+
 ## 2026.12.50
 
 - **Two new jobs.** **Concrete Cutter** (wire saw, core drill, wall saw): concrete pieces defend 20% less. **Asbestos Abatement** (tents, negative pressure, full PPE): PPE protects 15% better all day. **Demolition** is now the metal job -- pipes, steel, floors and grating: metal pieces defend 20% less, on top of its extra fights. O1 got eight new concrete pieces (machine foundations, the turbine pedestal, pit and pool walls, the drywell floor slab, the fuel pool wall...), so Concrete Cutters have work all the way through.
