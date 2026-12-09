@@ -174,13 +174,14 @@ function revenge_run(): void
     global $session;
 
     page_header('Revenge');
-    if (trim((string) $session['user']['badguy']) !== '') {
-        // In the middle of a fight (the button can be pressed from the mail
-        // at any time): finish that first, back on the page it was on.
+    // In the middle of a fight (the button can be pressed from the mail at
+    // any time)? The page the player is on says so: a fight page. (The last
+    // monster stays stored after every fight, so that alone says nothing.)
+    $restore = (string) ($session['user']['restorepage'] ?? '');
+    if (preg_match('/[?&]op=(fight|run)(&|$)/', $restore)) {
         output("`7You are in the middle of a fight. Finish it first -- revenge will keep.`0`n");
-        if (!empty($session['user']['restorepage'])) {
-            addnav('Back to the fight', (string) $session['user']['restorepage']);
-        }
+        addnav('Navigation');
+        addnav('Back to the fight', $restore);
         page_footer();
         return;
     }
