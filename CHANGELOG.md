@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.48
+
+- **Fixed: Revenge said "You are in the middle of a fight" when you were not**, and the page had no way on. The game keeps the last monster stored after every fight, and the check took that for a fight in progress. It now looks at the page you are on: only a real fight page stops the revenge, with a link back to that fight.
+
 ## 2026.12.47
 
 - **Fixed: iPhone players could not log in.** iPhones add a space after a word picked from the keyboard's suggestions and capitalise the first letter, so "Issa " matched no account and the login page simply came back (with no failed login noted). The name is now trimmed, and the username field tells phones not to capitalise, autocorrect or spell-check it.
