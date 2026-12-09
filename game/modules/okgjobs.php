@@ -57,6 +57,7 @@ function okgjobs_getmoduleinfo(): array
         'prefs' => [
             'OKG jobs,title',
             'switched' => 'Has used the one job change,bool|0',
+            'kept' => 'Answered HR: keeps the job (no more asking),bool|0',
         ],
     ];
 }
@@ -174,6 +175,20 @@ function okgjobs_dohook(string $hookname, array $args): array
                 addnav($args['infonav']);
                 tlschema();
                 addnav('Change job (once)', 'runmodule.php?module=okgjobs&op=switch');
+                if (!get_module_pref('kept')) {
+                    // HR asks, at the top of the village, until the player answers.
+                    $ask = 'runmodule.php?module=okgjobs&op=switch&from=ask';
+                    $keep = 'runmodule.php?module=okgjobs&op=keep';
+                    addnav('', $ask);
+                    addnav('', $keep);
+                    rawoutput("<div class='okgjobs-ask'>");
+                    output("`&HR has left a note on the board: `7\"New jobs at OKG! You are a %s`7, but you may change job `^once`7. Want to?\"`0`n", $jobs[$job][0]);
+                    rawoutput("<a class='okgjobs-ask__btn' href='" . htmlspecialchars($ask, ENT_QUOTES) . "'>");
+                    output_notl('`^Change job`0');
+                    rawoutput("</a> <a class='okgjobs-ask__btn okgjobs-ask__btn--quiet' href='" . htmlspecialchars($keep, ENT_QUOTES) . "'>");
+                    output('`7Keep my job`0');
+                    rawoutput('</a></div>');
+                }
             }
             break;
 
@@ -229,6 +244,15 @@ function okgjobs_run(): void
     global $session;
     $jobs = okgjobs_list();
     $job = (string) ($session['user']['race'] ?? '');
+    if ((string) httpget('op') === 'keep') {
+        set_module_pref('kept', 1);
+        page_header('Change job');
+        output("`7HR nods and takes the note off the board. `&\"Fine. If you change your mind, the form is under Info in the village.\"`0`n");
+        addnav('Navigation');
+        villagenav();
+        page_footer();
+        return;
+    }
     page_header('Change job');
     if (!get_module_setting('switch') || get_module_pref('switched') || !isset($jobs[$job])) {
         output("`7HR shakes their head: `&\"You have already changed job once. You are a %s`& now.\"`0`n", $jobs[$job][0] ?? $job);

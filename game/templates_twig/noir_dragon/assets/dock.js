@@ -360,7 +360,12 @@
                 return !isBack(it) && !isStaff(it) && !isLogout(it) && it.heading && !/^(navigation|travel|other|info|the fields|city gates)$/i.test(it.heading);
             });
         }
-        if (!local.length) { return null; }
+        if (!local.length) {
+            /* Only ways out (through the O1 scanner, say): those, and the full menu. */
+            var out = backs(items, cur);
+            if (!out.length) { return null; }
+            return { mode: 'page', buttons: out.concat([{ places: true, label: 'Places', icon: 'places', kind: 'quiet' }]) };
+        }
         return { mode: 'page', buttons: localButtons(local, 3).concat(backs(items, cur)) };
     }
 
@@ -412,12 +417,23 @@
         if (duel) { return duel; }
         var boxes = sortRow(items);
         if (boxes) { return boxes; }
+        var out = [];
         var rev = find(items, function (it) { return it.page === 'runmodule.php' && it.q.get('module') === 'revenge' && it.q.get('op') === 'strike'; });
         if (rev) {
             var who = rev.label.replace(/^revenge on\s*/i, '');
-            return [{ it: rev, box: 'revenge', label: 'Revenge', note: who, title: rev.label }];
+            out.push({ it: rev, box: 'revenge', label: 'Revenge', note: who, title: rev.label });
         }
-        return null;
+        /* HR asking about the one job change (okgjobs, in the village). */
+        var ask = find(items, function (it) { return it.page === 'runmodule.php' && it.q.get('module') === 'okgjobs' && it.q.get('from') === 'ask'; });
+        if (!ask) {
+            var a = document.querySelector('.okgjobs-ask a[href*="from=ask"]');
+            var info = a ? parse(a.getAttribute('href')) : null;
+            if (info) { ask = { a: a, key: info.key }; }
+        }
+        if (ask) {
+            out.push({ it: ask, box: 'job', label: 'Change job?', note: 'HR asks: once only', title: 'Change job (once)' });
+        }
+        return out.length ? out : null;
     }
 
     /* ---------------------------------------------------------------- */

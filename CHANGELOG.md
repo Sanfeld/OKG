@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.56
+
+- **HR asks about the job change.** Until a player answers, a note from HR at the top of Simpevarp (and a **Change job?** button in the top row of the bottom menu) offers the one job change. **Keep my job** puts the note away; the form stays under Info in the village.
+- **Bottom menu after the O1 scanner.** After a clean scan, or after changing work clothes, the bottom menu was gone. Pages that only lead back now show the way back and Places.
+
 ## 2026.12.55
 
 - **Job hints.** When picking a job, or making the one job change, each job now shows a vague, funny plus and minus instead of the exact perk. The exact perk is shown once you sign for the job.
