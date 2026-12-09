@@ -47,6 +47,7 @@ function okgplant_getmoduleinfo(): array
         ],
         'settings' => [
             'OKG plant,title',
+            'closed' => 'Village places closed for now (page names with spaces between: pavilion.php = Name Badge Printer / lodge.php = Staff Lodge / gardens.php = Smoking Shelter / stables.php = Vehicle Pool / rock.php = Veterans Bench / clan.php = Crew Rooms),text|pavilion.php lodge.php gardens.php stables.php rock.php clan.php',
             'onetown' => 'One town only: Simpevarp and no travel (off = also Oskarshamn and Figeholm and Äspö by M/S Sigrid),bool|1',
             'plantonly' => 'Only plant creatures in O1 (fantasy creatures out of the forest)?,bool|1',
             'dfa' => 'DFA (slightly contaminated): extra strength and pay in %,range,0,100,5|10',
@@ -330,8 +331,7 @@ function okgplant_run(): void
     set_module_pref('piece', '');
     if ($op !== 'sort' || !is_array($piece)) {
         output("`7There is nothing left to sort.`0`n");
-        addnav('Back');
-        addnav('Back to O1', 'forest.php');
+        \Lotgd\Forest::forest(true);
         page_footer();
         return;
     }
@@ -399,9 +399,9 @@ function okgplant_run(): void
         debuglog("sorted $name ($real) into $box: -$lost exp, -$hp hp");
     }
     output("`n`7Boxes sorted right: `@%s`7, sent back: `\$%s`7.`0`n", (int) get_module_pref('sortedright'), (int) get_module_pref('sortedwrong'));
-    addnav('Back');
-    addnav('Back to O1', 'forest.php');
-    addnav('Back to Simpevarp', 'village.php');
+    // Straight back to work: O1's own links (Hunt, Heal, ...), so the dock
+    // shows them again without a detour through "Back to O1".
+    \Lotgd\Forest::forest(true);
     page_footer();
 }
 
@@ -449,6 +449,7 @@ function okgplant_install(): bool
     module_addhook('battle-victory');
     module_addhook_priority('villagetext', 100); // after the race modules, which set their towns' texts
     module_addhook('armortext');
+    module_addhook('village');
     $table = Database::prefix('creatures');
     foreach (okgplant_components() as $level => $list) {
         foreach ($list as [$name, $weapon, $lose, $win]) {
@@ -511,6 +512,13 @@ function okgplant_dohook(string $hookname, array $args): array
                 $args['armorshop'] = 'The PPE Room';
             }
             $args = okgplant_town($args, (string) $session['user']['location']);
+            break;
+
+        case 'village':
+            // Places not yet reworked for OKG: their links are left out.
+            foreach (preg_split('/[\s,]+/', (string) get_module_setting('closed', 'okgplant'), -1, PREG_SPLIT_NO_EMPTY) as $page) {
+                blocknav($page);
+            }
             break;
 
         case 'armortext':

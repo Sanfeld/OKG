@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.41
+
+- **Back to work after sorting.** The sorting page now has O1's own links, so the phone dock shows Hunt, Slum, Thrill and Heal again straight after you sort a box -- no detour through "Back to O1".
+- **Six village places closed for now**, until they are reworked for OKG: the Name Badge Printer, the Staff Lodge, the Smoking Shelter, the Vehicle Pool, the Veterans' Bench and the Crew Rooms. Their links are gone from Simpevarp. To open one again, take its page out of **Village places closed for now** in the OKG plant module's settings.
+
 ## 2026.12.40
 
 - **Revenge button in the "You were killed" mail.** The mail now ends with a red **Revenge on …** button that goes straight to the revenge fight in the game window (and closes the mail window). While you are still dead it says revenge waits until you are back on your feet; mid-fight, it asks you to finish that fight first. Needs the Revenge module; it picks up the change by itself.
