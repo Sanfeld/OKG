@@ -10,6 +10,7 @@ use Lotgd\Http;
 use Lotgd\Output;
 use Lotgd\Forms;
 use Lotgd\Mail\ReadActions;
+use Lotgd\Modules\HookHandler;
 
 /**
  * Display a mail message.
@@ -48,6 +49,10 @@ function mailRead(): void
     } elseif (is_string($senderIdRaw) && ctype_digit($senderIdRaw)) {
         $senderId = (int) $senderIdRaw;
     }
+
+    // The subject as stored, before translation: modules recognise system
+    // mails by it (hook mailread below).
+    $rawSubject = (string) $message['subject'];
 
     if ((int) $message['msgfrom'] === 0) {
         $message['name'] = Translator::translateInline('`i`^System`0`i');
@@ -126,6 +131,13 @@ function mailRead(): void
 
     // Message body
     $output->outputNotl('%s', Sanitize::sanitizeMb(str_replace("\n", '`n', $message['body'])));
+
+    // Modules may put a button under a mail (Revenge under "You were killed").
+    $extra = HookHandler::hook('mailread', ['message' => $message, 'rawsubject' => $rawSubject, 'html' => '']);
+    if (!empty($extra['html'])) {
+        $output->outputNotl('`n`n');
+        $output->rawOutput((string) $extra['html']);
+    }
 
     // Mark as read
     Mail::markRead($session['user']['acctid'], $messageId);
