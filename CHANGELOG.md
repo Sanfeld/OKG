@@ -5,6 +5,12 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.39
+
+- **Quit to the lunch room.** "Quit to the fields" is now "Quit to the lunch room", and the fields are the lunch room everywhere else too (the village menu heading, the news of fights there, the PvP page).
+- **New module: Revenge** (install it under Manage Modules, category PVP). Killed in your sleep? For 48 hours you get a **Revenge on …** link in the village: one fight against your killer wherever they sleep and whatever their level, with their defence 15% down. Win and you get extra experience (20 per level of the killer) and the news says you took revenge; either way the chance is used up, and a revenge kill gives no revenge back. It uses one of the day's player fights, and the killer must not be online. All of it can be changed under the module's settings.
+- O1 events now come at the default rate: 15% of hunts instead of 5% (changed on the server directly).
+
 ## 2026.12.38
 
 - **Sorting from the phone dock.** After an O1 win, the four boxes (Free, DFA, SMA, MLA) get their own row above Hunt and Heal, each in its colour with a short reminder (Recycle, Decon, Tape ends, Extra PPE). For Waste, the right box is marked. One tap sorts the piece, and the row goes away again.
