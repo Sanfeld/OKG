@@ -61,19 +61,26 @@ function okgjobs_getmoduleinfo(): array
     ];
 }
 
-/** job => [short name, what the job does, what it is good at] */
+/** job => [short name, what the job does, what it is good at, vague funny hint [plus, minus]] */
 function okgjobs_list(): array
 {
     return [
-        'Electrician' => ['`^Electrician`0', 'You know every cable in O1, and you never cut anything before the power is isolated and verified dead.', 'Plant systems defend less against you: the power is already off.'],
-        'Radiation Protection' => ['`$Radiation Protection`0', 'The red helmet. You measure before anyone else touches anything, and you can read a dose rate the way others read a clock.', 'SMA and MLA pieces hit you less hard, and a wrong sort costs you half the dose.'],
-        'Logistics' => ['`@Logistics`0', 'Boxes, lifts, trucks and transport papers. Nothing leaves O1 without passing through your hands.', 'You earn more gold from every fight: you know what everything is worth.'],
-        'Waste' => ['`2Waste`0', "The Waste department's own. Free class, DFA, SMA or MLA: you can tell at a glance.", 'After each win you are shown the right box, and sorting right pays double.'],
-        'Demolition' => ['`&Demolition`0', 'Plasma cutters, torches and shears from morning to night. Pipe, beam, floor or grating: if it is metal, it comes out.', 'You get extra fights in O1 every day, and metal pieces defend less against you.'],
-        'Concrete Cutter' => ['`7Concrete Cutter`0', 'Wire saw, core drill and wall saw. Walls, slabs and shielding come out in tidy blocks.', 'Concrete pieces defend less against you, and you scan before you cut: the best odds when a wall has to be opened.'],
-        'Cleaner' => ['`3Cleaner`0', 'Vacuum cleaners, decontamination baths and buckets: from the lunch-room floor to the most contaminated tools and rooms in O1, you make it clean.', 'You are rarely contaminated at the scanner, you know where to scrub, and your cleanup counts double when O1 is sealed.'],
-        'Asbestos Abatement' => ['`#Asbestos Abatement`0', 'Tents, negative pressure and full PPE. When something old and fibrous turns up, you are the one they call.', 'Your PPE protects you better, you build a tent in half the time, and your asbestos cleanup counts double.'],
+        'Electrician' => ['`^Electrician`0', 'You know every cable in O1, and you never cut anything before the power is isolated and verified dead.', 'Plant systems defend less against you: the power is already off.', ['Things go much quieter once you have switched them off.', 'Everyone brings you their broken phone charger.']],
+        'Radiation Protection' => ['`$Radiation Protection`0', 'The red helmet. You measure before anyone else touches anything, and you can read a dose rate the way others read a clock.', 'SMA and MLA pieces hit you less hard, and a wrong sort costs you half the dose.', ['The nasty boxes bite softer when you are around.', 'Nobody sits with you at lunch: you keep measuring their sandwich.']],
+        'Logistics' => ['`@Logistics`0', 'Boxes, lifts, trucks and transport papers. Nothing leaves O1 without passing through your hands.', 'You earn more gold from every fight: you know what everything is worth.', ['Money has a way of sticking to your paperwork.', 'The paperwork never, ever ends.']],
+        'Waste' => ['`2Waste`0', "The Waste department's own. Free class, DFA, SMA or MLA: you can tell at a glance.", 'After each win you are shown the right box, and sorting right pays double.', ['You always know which box it goes in.', 'You always know which box it goes in, and you tell everyone.']],
+        'Demolition' => ['`&Demolition`0', 'Plasma cutters, torches and shears from morning to night. Pipe, beam, floor or grating: if it is metal, it comes out.', 'You get extra fights in O1 every day, and metal pieces defend less against you.', ['You start early and metal is afraid of you.', 'Your ears are still ringing in the shower.']],
+        'Concrete Cutter' => ['`7Concrete Cutter`0', 'Wire saw, core drill and wall saw. Walls, slabs and shielding come out in tidy blocks.', 'Concrete pieces defend less against you, and you scan before you cut: the best odds when a wall has to be opened.', ['Walls open up for you like butter.', 'Grey dust in places you did not know you had.']],
+        'Cleaner' => ['`3Cleaner`0', 'Vacuum cleaners, decontamination baths and buckets: from the lunch-room floor to the most contaminated tools and rooms in O1, you make it clean.', 'You are rarely contaminated at the scanner, you know where to scrub, and your cleanup counts double when O1 is sealed.', ['The scanner at the door rather likes you.', 'Everyone walks across your wet floor anyway.']],
+        'Asbestos Abatement' => ['`#Asbestos Abatement`0', 'Tents, negative pressure and full PPE. When something old and fibrous turns up, you are the one they call.', 'Your PPE protects you better, you build a tent in half the time, and your asbestos cleanup counts double.', ['Your PPE is better dressed than you are.', 'A whole day in a sweaty tent, and nobody comes to visit.']],
     ];
+}
+
+/** On the pick screens: what the job is, and a vague hint instead of the exact perk. */
+function okgjobs_hint(array $job): void
+{
+    [, $desc, , $hint] = $job;
+    output('`7%s`n`@+ %s`n`$- %s`0', $desc, $hint[0], $hint[1]);
 }
 
 function okgjobs_install(): bool
@@ -121,7 +128,7 @@ function okgjobs_dohook(string $hookname, array $args): array
                 rawoutput("<p class='okgjobs-choice'><a href='" . htmlspecialchars($link, ENT_QUOTES) . "'>");
                 output_notl('`b%s`b', $label);
                 rawoutput('</a><br>');
-                output('`7%s `^%s`0', $desc, $good);
+                okgjobs_hint($jobs[$j]);
                 rawoutput('</p>');
                 addnav($label, $link);
             }
@@ -247,7 +254,7 @@ function okgjobs_run(): void
             rawoutput("<p class='okgjobs-choice'><a href='" . htmlspecialchars($link, ENT_QUOTES) . "'>");
             output_notl('`b%s`b', $label);
             rawoutput('</a><br>');
-            output('`7%s `^%s`0', $desc, $good);
+            okgjobs_hint($jobs[$j]);
             rawoutput('</p>');
             addnav($label, $link);
         }
