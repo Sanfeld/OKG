@@ -1922,3 +1922,11 @@ a.button.revenge-btn:hover {
 /* Row 1: the challenge itself, as the biggest button on the screen. */
 .nd-dock__box--duel { --box: #ff7f6e; flex: 1 1 100%; animation: nd-pulse 1.6s ease-in-out infinite; }
 .nd-dock__box--duel small { color: var(--nd-text); }
+
+/* HR asking about the one job change (okgjobs), in the village and in row 1. */
+.okgjobs-ask { margin: 0 0 1em; padding: .8em 1em; border: 1px solid var(--nd-accent, #c8f04a); border-radius: 10px; background: rgba(200, 240, 74, .07); }
+.okgjobs-ask__btn { display: inline-block; margin: .6em .5em 0 0; padding: .45em 1em; border-radius: 8px; border: 1px solid var(--nd-accent, #c8f04a); text-decoration: none; font-weight: 600; }
+.okgjobs-ask__btn--quiet { border-color: rgba(255, 255, 255, .25); font-weight: 400; }
+.nd-dock__box--job { --box: #ffd34d; flex: 1 1 0; }
+.nd-dock__box--revenge + .nd-dock__box--job, .nd-dock__row--sort .nd-dock__box--revenge:has(+ .nd-dock__box--job) { flex: 1 1 0; }
+.nd-dock__box--job small { color: var(--nd-text); }
