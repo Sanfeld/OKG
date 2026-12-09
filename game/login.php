@@ -38,7 +38,8 @@ Translator::translatorSetup();
 $opRequest = Http::get('op');
 $op = is_string($opRequest) ? $opRequest : '';
 $nameRequest = Http::post('name');
-$name = is_string($nameRequest) ? $nameRequest : '';
+// Phone keyboards add a space after a suggested word: "Issa " is Issa.
+$name = is_string($nameRequest) ? trim($nameRequest) : '';
 $iname = $settings->getSetting("innname", LOCATION_INN);
 $vname = $settings->getSetting("villagename", LOCATION_FIELDS);
 

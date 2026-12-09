@@ -2,14 +2,15 @@
 {% if message %}
 <div class="login-message">{{ message|raw }}</div>
 {% endif %}
-<form action="/login" method="post" class="nd-login">
+{# home.php puts the form around this (action login.php): no form of our own, or it would be a form inside a form. #}
+<div class="nd-login">
     <div class="login-table nd-login__card">
         <div class="nd-login__crest" aria-hidden="true"></div>
         <div class="login-inner">
             <div class="login-fields">
                 <div class="login-field">
                     <label class="login-label" for='name'>{{ username|raw }}</label>
-                    <input name='name' id='name' autocomplete='username' accesskey='u' size='10'>
+                    <input name='name' id='name' autocomplete='username' autocapitalize='none' autocorrect='off' spellcheck='false' accesskey='u' size='10'>
                 </div>
                 <div class="login-field">
                     <label class="login-label" for='password'>{{ password|raw }}</label>
@@ -21,4 +22,4 @@
             </div>
         </div>
     </div>
-</form>
+</div>

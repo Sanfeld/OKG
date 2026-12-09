@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.47
+
+- **Fixed: iPhone players could not log in.** iPhones add a space after a word picked from the keyboard's suggestions and capitalise the first letter, so "Issa " matched no account and the login page simply came back (with no failed login noted). The name is now trimmed, and the username field tells phones not to capitalise, autocorrect or spell-check it.
+- **Fixed: a login form inside a login form.** The skin's login card had a form of its own inside the game's; it is a plain box now, so Safari's password autofill and the keyboard's Go button always send the right form.
+
 ## 2026.12.46
 
 - **iPhone login trace, to find the iPhone login loop.** The Stay signed in module now notes each iPhone and iPad login step in the game log (category **iphone-login**): the login page shown and each login, with the iOS version, Safari or the home-screen app, the address used, and whether the login cookies came back. No passwords or cookie values are kept. It can be turned off in the module's settings.
