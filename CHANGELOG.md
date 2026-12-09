@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.44
+
+- **Share the game with a QR code.** A QR button in the header (on every page, the login page too) and a **Share The Dismantling of OKG** row at the top of the Travel menu open a big QR code for the game's address, with **Share link** (phones) and **Copy link** buttons. The code is drawn in the colours of the skin you play with -- lime on Noir, red on Bloodmoon, ice blue on Frost and so on -- dark squares on the light accent, so every phone camera can read it. It always points at the address the game is opened from.
+
 ## 2026.12.43
 
 - **Fixed: "Module 'racehuman' was not found" warnings** (and raceelf, racedwarf) in Simpevarp right after updating. When the OKG plant module set itself up again, it asked the old race modules for their towns, and those were archived when the modules were tidied up. It now skips modules that are no longer there.

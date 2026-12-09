@@ -1344,7 +1344,7 @@
                 /* ignore the pins and search box this script adds itself */
                 for (var i = 0; i < records.length; i++) {
                     var nodes = Array.prototype.slice.call(records[i].addedNodes).concat(Array.prototype.slice.call(records[i].removedNodes));
-                    if (nodes.some(function (n) { return n.nodeType === 1 && !/\b(nd-pin|nd-navfilter|nd-travelbar|nd-layoutpick|nd-install-entry|nd-recent|nd-chips|nd-sec)\b/.test(n.className || ''); })) { schedule(); return; }
+                    if (nodes.some(function (n) { return n.nodeType === 1 && !/\b(nd-pin|nd-navfilter|nd-travelbar|nd-layoutpick|nd-install-entry|nd-recent|nd-chips|nd-sec|nd-sharerow)\b/.test(n.className || ''); })) { schedule(); return; }
                 }
             });
             ['#leftSidebar .offcanvas-body', '#rightSidebar .offcanvas-body'].forEach(function (sel) {

@@ -1840,3 +1840,56 @@ a.button.revenge-btn:hover {
 
 /* The bottom-menu chooser: the chosen style is marked. */
 .nd-sheet__item.is-on { border-color: var(--nd-emerald-hi); }
+
+/* Share the game: QR button in the header, a row at the top of the Travel menu, and the QR dialog. */
+.nd-sharebtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    padding: 0;
+    border: 1px solid var(--nd-glass-border-hi);
+    border-radius: 0;
+    background: rgba(255, 255, 255, 0.04);
+    color: rgb(var(--nd-accent-hi-rgb));
+    cursor: pointer;
+}
+.nd-sharebtn svg { width: 20px; height: 20px; }
+.nd-sharebtn:hover { background: rgba(var(--nd-accent-rgb), 0.14); }
+.nd-header__right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+
+.nd-sharerow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 10px 12px;
+    border: 1px solid rgba(var(--nd-accent-hi-rgb), 0.35);
+    border-radius: 0;
+    background: rgba(var(--nd-accent-rgb), 0.1);
+    color: var(--nd-text);
+    text-align: left;
+    cursor: pointer;
+}
+.nd-sharerow svg { width: 30px; height: 30px; flex: none; color: rgb(var(--nd-accent-hi-rgb)); }
+.nd-sharerow span { display: flex; flex-direction: column; line-height: 1.25; }
+.nd-sharerow b { font-family: var(--nd-display); letter-spacing: 0.04em; color: rgb(var(--nd-accent-hi-rgb)); }
+.nd-sharerow small { color: var(--nd-text-dim); }
+
+.nd-share .modal-content { border-radius: 0; border: 1px solid var(--nd-glass-border-hi); background: rgba(var(--nd-base-rgb), 0.96); color: var(--nd-text); }
+.nd-share .modal-header { border-bottom-color: var(--nd-glass-border); }
+.nd-share .modal-title { font-family: var(--nd-display); font-size: 1.15rem; color: rgb(var(--nd-accent-hi-rgb)); margin: 0; }
+.nd-share .modal-body { text-align: center; }
+.nd-share__lead { color: var(--nd-text-dim); margin-bottom: 14px; }
+.nd-share__code { width: min(280px, 78vw); margin: 0 auto; min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--nd-text-dim); }
+.nd-share__url { margin: 12px 0 14px; font-weight: 600; letter-spacing: 0.02em; word-break: break-all; }
+.nd-share__actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.nd-share__note { min-height: 1.4em; margin: 10px 0 0; color: var(--nd-text-dim); }
+
+/* The code itself in the theme's colours: dark squares on the theme's light accent, so it scans. */
+.nd-qr { display: block; width: 100%; height: auto; }
+.nd-qr__bg { fill: rgb(var(--nd-accent-hi-rgb)); }
+.nd-qr__dots { fill: rgb(var(--nd-base-rgb)); }
