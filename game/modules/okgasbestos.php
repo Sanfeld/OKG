@@ -14,7 +14,8 @@ declare(strict_types=1);
  *    When it does not, O1 is SEALED for everyone:
  *      - nobody can work in O1; anyone there is walked out;
  *      - "Join the asbestos cleanup" at the Plant Gate: every turn spent
- *        there fills a shared bar (Asbestos Abatement counts double) and pays
+ *        there fills a shared bar (Asbestos Abatement and Cleaners count
+ *        double) and pays
  *        a little; when the bar is full, an air measurement reopens O1;
  *      - how much cleanup is needed is a setting: a fixed number of turns
  *        (30 by default) or turns per active player; changes count at once;
@@ -331,7 +332,7 @@ function okgasbestos_run(): void
                 if ($work < 1) {
                     output("`7You have no turns left today. The cleanup crew will be here tomorrow too.`0`n`n");
                 } else {
-                    $weight = $job === 'Asbestos Abatement' ? 2 : 1;
+                    $weight = in_array($job, ['Asbestos Abatement', 'Cleaner'], true) ? 2 : 1;
                     $session['user']['turns'] -= $work;
                     $exp = $level * 8 * $work;
                     $gold = $level * 15 * $work;
@@ -358,7 +359,7 @@ function okgasbestos_run(): void
             output("`7Cleanup: `&%s of %s`7 turns of work done (%s%%).`n", $progress, $target, $pct);
             $left = okgasbestos_secondsleft();
             output("`7If nobody finishes it, the air measurements will reopen O1 by themselves in about %s hours.`n`n", max(1, (int) ceil($left / 3600)));
-            output("`7Every turn you put in pays a little, and brings O1 closer to opening.%s`0`n", $job === 'Asbestos Abatement' ? ' `#As Asbestos Abatement, your turns count double.' : '');
+            output("`7Every turn you put in pays a little, and brings O1 closer to opening.%s`0`n", in_array($job, ['Asbestos Abatement', 'Cleaner'], true) ? ' `#In your job, your turns count double.' : '');
             if ((int) get_module_pref('helped') > 0) {
                 output("`7You have put in %s so far.`0`n", (int) get_module_pref('helped'));
             }

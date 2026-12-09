@@ -18,6 +18,9 @@ declare(strict_types=1);
  *    every day, and metal pieces defend less.
  *  - Concrete Cutter: wire saw, core drill and wall saw; concrete pieces
  *    defend less, and the best odds in "Through the wall" (okgconcrete).
+ *  - Cleaner: from vacuuming to decontaminating tools and rooms; a lower
+ *    risk at the O1 scanner (okgscanner), free re-washes in its shower, and
+ *    double cleanup work when O1 is sealed with asbestos (okgasbestos).
  *  - Asbestos Abatement: tents, negative pressure and full PPE; PPE protects
  *    better, and the best odds and double cleanup work with asbestos
  *    (okgasbestos).
@@ -68,6 +71,7 @@ function okgjobs_list(): array
         'Waste' => ['`2Waste`0', "The Waste department's own. Free class, DFA, SMA or MLA: you can tell at a glance.", 'After each win you are shown the right box, and sorting right pays double.'],
         'Demolition' => ['`&Demolition`0', 'Plasma cutters, torches and shears from morning to night. Pipe, beam, floor or grating: if it is metal, it comes out.', 'You get extra fights in O1 every day, and metal pieces defend less against you.'],
         'Concrete Cutter' => ['`7Concrete Cutter`0', 'Wire saw, core drill and wall saw. Walls, slabs and shielding come out in tidy blocks.', 'Concrete pieces defend less against you, and you scan before you cut: the best odds when a wall has to be opened.'],
+        'Cleaner' => ['`3Cleaner`0', 'Vacuum cleaners, decontamination baths and buckets: from the lunch-room floor to the most contaminated tools and rooms in O1, you make it clean.', 'You are rarely contaminated at the scanner, you know where to scrub, and your cleanup counts double when O1 is sealed.'],
         'Asbestos Abatement' => ['`#Asbestos Abatement`0', 'Tents, negative pressure and full PPE. When something old and fibrous turns up, you are the one they call.', 'Your PPE protects you better, you build a tent in half the time, and your asbestos cleanup counts double.'],
     ];
 }
