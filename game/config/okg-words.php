@@ -34,6 +34,10 @@ return [
     'the mausoleum' => 'the control room',
     'Mausoleum' => 'Control Room',
     'mausoleum' => 'control room',
+    // Sleeping out in the open: the lunch room, where you can be attacked.
+    'the fields of' => 'the lunch room at',
+    'The Fields' => 'The Lunch Room',
+    'the fields' => 'the lunch room',
     'Combat Avenue' => 'The Plant Gate',
     'Store Street' => 'The Shops',
     'Ale Alley' => 'Matrum',
