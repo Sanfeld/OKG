@@ -11,8 +11,8 @@ declare(strict_types=1);
  *
  *   a starting risk, plus every box sent back by the Waste department, every
  *   piece left unsorted, every SMA and every MLA piece handled since the last
- *   scan; better PPE (from the PPE Room) and Radiation Protection's know-how
- *   lower it; it never goes over a cap.
+ *   scan; better PPE (from the PPE Room), Radiation Protection's know-how and
+ *   a Cleaner's clean habits lower it; it never goes over a cap.
  *
  * The scanner then finds one of four things:
  *   clean            -- through; a clean streak, with a bonus every so often;
@@ -52,6 +52,7 @@ function okgscanner_getmoduleinfo(): array
             'ppemax' => 'Best PPE takes this much off the risk (percent of it),range,0,90,5|40',
             'ppefull' => 'PPE defence that counts as best PPE,range,1,50,1|15',
             'rp' => 'Radiation Protection takes this much off the risk (percent of it),range,0,90,5|50',
+            'cleaner' => 'A Cleaner takes this much off the risk (percent of it),range,0,90,5|40',
             'cap' => 'The risk never goes above,range,10,100,5|75',
             'What the scanner finds (when it beeps),title',
             'skinshare' => 'Share of contaminations on the skin (the rest on the clothes),range,0,100,5|35',
@@ -131,6 +132,9 @@ function okgscanner_risk(): int
     $risk *= 1 - $ppe * (int) get_module_setting('ppemax', 'okgscanner') / 100;
     if (($session['user']['race'] ?? '') === 'Radiation Protection') {
         $risk *= 1 - (int) get_module_setting('rp', 'okgscanner') / 100;
+    }
+    if (($session['user']['race'] ?? '') === 'Cleaner') {
+        $risk *= 1 - (int) get_module_setting('cleaner', 'okgscanner') / 100;
     }
     return (int) max(0, min((int) get_module_setting('cap', 'okgscanner'), round($risk)));
 }
@@ -319,6 +323,12 @@ function okgscanner_run(): void
                 break;
             }
             $turns = (int) get_module_setting('showerturns');
+            if (($session['user']['race'] ?? '') === 'Cleaner') {
+                // A Cleaner scrubs the next spot without missing a beat.
+                output("`7You wash, step back in -- `\$BEEP.`7 Wrong place, but you know this shower: on to the next spot.`n`n");
+                okgscanner_stage();
+                break;
+            }
             if ((int) $session['user']['turns'] >= $turns) {
                 $session['user']['turns'] -= $turns;
                 $cost = $turns > 0 ? sprintf('`7 (%s %s)', $turns, $turns === 1 ? 'turn' : 'turns') : '';
