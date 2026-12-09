@@ -252,6 +252,9 @@ class Modules
                         self::wipeHooks();
                         $fname = $moduleName . '_install';
                         $fname();
+                        if (is_array($info)) {
+                            self::storeNewDefaults($moduleName, $info);
+                        }
                         DataCache::getInstance()->invalidatedatacache("inject-$moduleName");
                     }
                 }
@@ -268,6 +271,37 @@ class Modules
         $output->outputNotl(Backtrace::show(), true);
         self::$injectedModules[$force][$moduleName] = false;
         return false;
+    }
+
+    /**
+     * After an upgrade: the default of every setting the new version added.
+     * A first install stores every default; an upgrade only reran the
+     * module's install function, so a new setting had no stored value and
+     * read as off wherever the module's description was cached from before.
+     * Values already stored are left alone.
+     */
+    private static function storeNewDefaults(string $moduleName, array $info): void
+    {
+        if (empty($info['settings']) || !is_array($info['settings'])) {
+            return;
+        }
+        $table = Database::prefix('module_settings');
+        $connection = Database::getDoctrineConnection();
+        $stored = $connection->fetchFirstColumn("SELECT setting FROM $table WHERE modulename = ?", [$moduleName]);
+        foreach ($info['settings'] as $key => $val) {
+            if (is_int($key) || in_array((string) $key, $stored, true)) {
+                continue; // a title line, or a value already stored
+            }
+            $x = explode('|', is_array($val) ? (string) $val[0] : (string) $val);
+            if (!isset($x[1])) {
+                continue;
+            }
+            $connection->executeStatement(
+                "INSERT IGNORE INTO $table (modulename, setting, value) VALUES (?, ?, ?)",
+                [$moduleName, (string) $key, $x[1]]
+            );
+        }
+        DataCache::getInstance()->invalidatedatacache("modulesettings-$moduleName");
     }
 
     /**
