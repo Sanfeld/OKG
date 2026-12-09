@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.37
+
+- **Fixed: "your navs are corrupted" when logging in after quitting to the fields and being killed there.** Since 2026.12.29 the login emptied the stored links, so the trip to the village (and on to the Shades) was refused. The stored links are kept again.
+- **Fixed: a master could be fought again after logging back in**, with no new day and without the experience. The login sends you back to your last page, and when that was the master fight, the beaten master was still stored and the fight started over. A finished master fight is now cleared, an old fight link says the fight is over, and quitting no longer stores fight pages as the place to return to.
+
 ## 2026.12.36
 
 - **Fixed: logging in when a new day had started ended on a "your navs are corrupted" page** (and a dead character could not get out of the shades). The login saved the account through a copy the database layer had already let go of, so the save was silently lost. Logging in now goes straight to the New Day, which brings a dead character back as before.

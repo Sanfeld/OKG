@@ -303,6 +303,11 @@ if ($name != "") {
                     exit();
                 }
 
+                // Keep the stored links: saveUser() writes $session['allowednavs'],
+                // and an empty list here would wipe the links op=logout stored.
+                $storedNavs = \Lotgd\Serialization::safeUnserialize((string) ($session['user']['allowednavs'] ?? ''));
+                $session['allowednavs'] = is_array($storedNavs) ? $storedNavs : [];
+
                 if (!empty($session['user']['restorepage'])) {
                     $link = "<a href='{$session['user']['restorepage']}'>{$session['user']['restorepage']}</a>";
                     $msg  = Translator::getInstance()->sprintfTranslate('Sending you to %s, have a safe journey', $link);
@@ -578,7 +583,12 @@ if ($name != "") {
             if (!is_array($allowednavs)) {
                 $allowednavs = [];
             }
-            $allowednavs[$row['restorepage']] = true;
+            // Not a fight page: allowing it would run that fight round (or a
+            // whole master fight) again on the next login. Without the link,
+            // login shows the page as it was stored instead (badnav.php).
+            if (!preg_match('/[?&]op=(fight|run|challenge|autochallenge)(&|$)/', (string) $row['restorepage'])) {
+                $allowednavs[$row['restorepage']] = true;
+            }
             // Write back to database
             $serialized = Database::escape(serialize($allowednavs));
             $sql = "UPDATE " . Database::prefix('accounts') . " SET allowednavs = '" . $serialized . "'  WHERE acctid=" . (int) $session['user']['acctid'];

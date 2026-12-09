@@ -184,6 +184,16 @@ if (Database::numRows($result) > 0 && $session['user']['level'] < (int) $setting
             AddNews::add("`3%s`3 was hunted down by their master, `^%s`3, for being truant.", $session['user']['name'], $master['creaturename']);
         }
     }
+    if (($op == "fight" || $op == "run") && trim((string) $session['user']['badguy']) === '') {
+        // The fight is already over (won or lost). An old fight link, such
+        // as the page the player logged out on, must not start it again.
+        $output->output("The fight is over. %s is busy with the next student.`n", $master['creaturename']);
+        Nav::add("Navigation");
+        VillageNav::render();
+        Nav::add("Actions");
+        Nav::add("Question Master", "train.php?op=question&master=$mid");
+        $op = "over";
+    }
     if ($op == "fight") {
         $battle = true;
     }
@@ -326,6 +336,8 @@ if (Database::numRows($result) > 0 && $session['user']['level'] < (int) $setting
             // is the only write, so the level-up above reaches the session
             // through it.
             $session['user']['companions'] = CreateString::run($companions);
+            // The master is beaten or has won: nothing left to fight.
+            $session['user']['badguy'] = '';
         }
     }
 } else {
