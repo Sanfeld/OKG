@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.54
+
+- **Fixed: new module settings were off after an update.** When a module updates itself, the game reran its setup but never stored the defaults of settings the new version added, so they could read as off -- the one job change and the new job perks (Demolition's metal, Concrete Cutter's concrete, Asbestos Abatement's PPE) did nothing on an updated server. An update now stores the default of every new setting, and leaves the values you have set alone.
+
 ## 2026.12.53
 
 - **New job: Cleaner.** Vacuum cleaners, decontamination baths and buckets, from the lunch-room floor to the most contaminated tools and rooms in O1. At the O1 scanner a Cleaner's risk is **40% lower** (a setting of the scanner) and a wrong wash in the decontamination shower costs nothing; when O1 is sealed with asbestos, a Cleaner's cleanup turns **count double**, like Asbestos Abatement's. Existing players can switch to it with their one job change.
