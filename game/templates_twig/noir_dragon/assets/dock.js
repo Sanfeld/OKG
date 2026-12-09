@@ -20,6 +20,14 @@
  * The Travel menu also gets a search box, and on village pages a star on each
  * place to pin it to the dock (stored on this phone only).
  *
+ * Under it, row 3 is the player's choice (gear button, or the Travel menu's
+ * "Bottom menu"), kept on the phone:
+ *   A  Do, go, home   fixed places (Simpevarp, O1, Biltema, ...) and More
+ *   B  Your places    the places this phone opens most, then A's, and More
+ *   C  Tabs           the Travel menu's sections; a tab fills row 2 with its places
+ * Above it, row 1 appears when there is something to do now: the Waste
+ * department's boxes after an O1 win, or a waiting Revenge.
+ *
  * On phones, a swipe back closes an open menu, takes the page's way back, or
  * (after "Swipe back again to leave the game") closes the app.
  */
@@ -40,6 +48,7 @@
         bag: '<path d="M5 8h14l-1 12H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
         coin: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v9M14.5 9.5c-.5-1-1.5-1.3-2.5-1.3-1.4 0-2.5.7-2.5 1.8 0 2.6 5 1.4 5 4 0 1.1-1.1 1.8-2.5 1.8-1.1 0-2.1-.4-2.6-1.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
         places: '<circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m20 20-4.5-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>',
+        gear: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
         pin: '<path d="m12 3 2.1 5.4L20 9l-4.5 3.8L17 19l-5-3.2L7 19l1.5-6.2L4 9l5.9-.6L12 3Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>'
     };
 
@@ -385,6 +394,185 @@
         return out.length ? out : null;
     }
 
+    /* Row 1 also carries a waiting Revenge (the revenge module's link in the village). */
+    function nowRow(items) {
+        var boxes = sortRow(items);
+        if (boxes) { return boxes; }
+        var rev = find(items, function (it) { return it.page === 'runmodule.php' && it.q.get('module') === 'revenge' && it.q.get('op') === 'strike'; });
+        if (rev) {
+            var who = rev.label.replace(/^revenge on\s*/i, '');
+            return [{ it: rev, box: 'revenge', label: 'Revenge', note: who, title: rev.label }];
+        }
+        return null;
+    }
+
+    /* ---------------------------------------------------------------- */
+    /* Row 3: the player's choice of bottom menu                         */
+    /* ---------------------------------------------------------------- */
+
+    var STYLE_KEY = 'nd-dockstyle-v1';
+    var COUNT_KEY = 'nd-placecount-v1';
+    var TAB_KEY = 'nd-tab-v1';
+    var STYLES = [
+        ['a', 'Do, go, home', 'Fixed places at the bottom: Simpevarp, O1, Biltema, the PPE Room... whichever the row above does not have, and More.'],
+        ['b', 'Your places', 'The bottom row learns the places you use most and keeps them one tap away.'],
+        ['c', 'Tabs', 'The bottom row holds the Travel menu\'s sections as tabs; a tab opens its places above it.']
+    ];
+    /* Short names for the bottom row. */
+    var PLACE_NAMES = {
+        'village.php': ['Simpevarp', 'village'], 'forest.php': ['O1', 'forest'], 'weapons.php': ['Biltema', null],
+        'armor.php': ['PPE Room', null], 'inn.php': ['Matrum', null], 'bank.php': ['Fund', 'coin'],
+        'healer.php': ['Health', 'heal'], 'train.php': ['Trainer', null], 'news.php': ['News', null],
+        'gypsy.php': ['Gypsy', null], 'list.php': ['Who\'s here', null], 'hof.php': ['Hall of Fame', null]
+    };
+    var HOME_ORDER = ['village.php', 'forest.php', 'weapons.php', 'armor.php', 'inn.php', 'bank.php', 'healer.php', 'train.php', 'news.php'];
+    var activeTab = null;
+    var tabHref = null;
+    var countedHref = null;
+
+    function dockStyle() {
+        var v = store(STYLE_KEY, 'a');
+        return v === 'b' || v === 'c' ? v : 'a';
+    }
+
+    /* A plain place link (no action), keyed the same however the menu spells it. */
+    function placeKey(it) {
+        if (it.page === 'runmodule.php') { return it.q.get('module') && Array.from(it.q.keys()).length === 1 ? 'runmodule.php?module=' + it.q.get('module') : null; }
+        return Array.from(it.q.keys()).length ? null : it.page;
+    }
+
+    /* Style B learns from the pages you open. */
+    function countVisit() {
+        if (countedHref === window.location.href) { return; }
+        countedHref = window.location.href;
+        var key = placeKey(here());
+        if (!key || ADMIN.test(here().page) || /^(village|forest|index|home|login|newday|badnav)\.php$/.test(key)) { return; }
+        var counts = store(COUNT_KEY, {});
+        counts[key] = (counts[key] || 0) + 1;
+        keep(COUNT_KEY, counts);
+    }
+
+    function placeButton(it) {
+        var known = PLACE_NAMES[it.page] && it.page !== 'runmodule.php' ? PLACE_NAMES[it.page] : null;
+        return { it: it, label: known ? known[0] : it.label, icon: known ? known[1] : null, kind: 'home' };
+    }
+
+    function homeRow(items, plan, cur, style, now) {
+        if (!plan || plan.mode === 'fight' || plan.mode === 'admin') { return null; }
+        var used = {};
+        plan.buttons.forEach(function (b) { if (b.it) { used[b.it.key] = true; } });
+        (now || []).forEach(function (b) { if (b.it) { used[b.it.key] = true; } });
+        var curKey = placeKey(cur);
+        var out = [];
+        function take(it) {
+            if (!it || used[it.key] || out.length >= 3 || isStaff(it) || isLogout(it)) { return; }
+            var k = placeKey(it);
+            if (!k || k === curKey) { return; }
+            used[it.key] = true;
+            out.push(placeButton(it));
+        }
+        if (style === 'c') {
+            /* Tabs: the menu's sections that hold something the rows above do not. */
+            var names = [];
+            items.forEach(function (it) {
+                if (it.heading && !used[it.key] && !isStaff(it) && !isLogout(it) && names.indexOf(it.heading) < 0) { names.push(it.heading); }
+            });
+            if (activeTab && names.indexOf(activeTab) < 0) {
+                /* the open tab's places are in row 2 now: keep its tab */
+                names.unshift(activeTab);
+            }
+            if (names.length >= 2) {
+                var tabs = names.slice(0, names.length > 4 ? 3 : 4).map(function (n) {
+                    var label = /^navigation$/i.test(n) ? 'Go to' : n.replace(/^the\s+/i, '');
+                    return { tab: n, label: label, kind: 'home' + (activeTab === n ? ' is-on' : '') };
+                });
+                if (names.length > 4) { tabs.push({ places: true, label: 'More', icon: 'places', kind: 'home' }); }
+                return tabs;
+            }
+            /* Too few sections for tabs here (O1): the A buttons instead. */
+        }
+        if (style === 'b') {
+            var counts = store(COUNT_KEY, {});
+            items.filter(function (it) { return placeKey(it) && counts[placeKey(it)]; })
+                .sort(function (x, y) { return counts[placeKey(y)] - counts[placeKey(x)]; })
+                .forEach(take);
+        }
+        HOME_ORDER.forEach(function (page) { take(byHref(items, page, '')); });
+        if (!out.length) { return null; }
+        out.push({ places: true, label: 'More', icon: 'places', kind: 'home' });
+        return out;
+    }
+
+    /* Style C: an open tab shows its section's places in row 2. */
+    function tabPlan(items, name) {
+        var links = items.filter(function (it) { return it.heading === name && !isStaff(it) && !isLogout(it); });
+        if (!links.length) { return null; }
+        var buttons = links.length > 4 ? links.slice(0, 3).map(placeButton) : links.map(placeButton);
+        buttons.forEach(function (b) { b.kind = 'action'; b.wrap = true; });
+        if (links.length > 4) { buttons.push({ sheet: links, label: 'More', title: name, icon: 'more', kind: 'quiet' }); }
+        return { mode: 'tab', buttons: buttons };
+    }
+
+    function openStyleSheet() {
+        var sheet = document.getElementById('ndSheet');
+        if (!sheet || !window.bootstrap) { return; }
+        sheet.querySelector('.offcanvas-title').textContent = 'Bottom menu';
+        var body = sheet.querySelector('.nd-sheet__body');
+        body.innerHTML = '';
+        var current = dockStyle();
+        STYLES.forEach(function (st) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'nd-sheet__item' + (st[0] === current ? ' is-on' : '');
+            b.setAttribute('aria-pressed', st[0] === current ? 'true' : 'false');
+            b.innerHTML = '<span class="nd-sheet__name"></span><span class="nd-sheet__detail"></span>';
+            b.querySelector('.nd-sheet__name').textContent = (st[0] === current ? '\u2713 ' : '') + st[1];
+            b.querySelector('.nd-sheet__detail').textContent = st[2];
+            b.addEventListener('click', function () {
+                keep(STYLE_KEY, st[0]);
+                activeTab = null;
+                offcanvas('ndSheet').hide();
+                render();
+            });
+            body.appendChild(b);
+        });
+        offcanvas('ndSheet').show();
+    }
+
+    function renderHomeRow(dock, buttons) {
+        var row = dock.querySelector('.nd-dock__row--home');
+        if (!row) {
+            row = document.createElement('div');
+            row.className = 'nd-dock__row nd-dock__row--home';
+            row.setAttribute('role', 'group');
+            row.setAttribute('aria-label', 'Places');
+            dock.appendChild(row);
+        }
+        row.innerHTML = '';
+        row.hidden = !buttons;
+        if (!buttons) { return; }
+        buttons.concat([{ gear: true, label: 'Bottom menu', icon: 'gear', kind: 'gear' }]).forEach(function (b) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'nd-dock__btn nd-dock__btn--' + b.kind;
+            el.innerHTML = icon(b.icon) + (b.gear ? '' : '<span></span>');
+            if (!b.gear) { el.querySelector('span').textContent = b.label; }
+            el.title = b.label;
+            if (b.gear) { el.setAttribute('aria-label', 'Choose the bottom menu'); }
+            el.addEventListener('click', function () {
+                if (b.gear) { openStyleSheet(); }
+                else if (b.tab) {
+                    activeTab = activeTab === b.tab ? null : b.tab;
+                    keep(TAB_KEY, activeTab);
+                    render();
+                }
+                else if (b.places) { openPlaces(); }
+                else { go(b.it); }
+            });
+            row.appendChild(el);
+        });
+    }
+
     function renderSortRow(dock, boxes) {
         var top = dock.querySelector('.nd-dock__row--sort');
         if (!top) {
@@ -532,14 +720,37 @@
 
         buildTravel();
         var items = readNav(root);
+        var cur = here();
+        countVisit();
+        if (tabHref !== window.location.href) {
+            /* A new page: style C reopens the last tab only on village pages. */
+            tabHref = window.location.href;
+            activeTab = null;
+        }
+        var style = dockStyle();
         var plan = choosePlan(items);
-        var boxes = sortRow(items);
+        var boxes = nowRow(items);
         if (!plan && boxes) { plan = { mode: 'sort', buttons: [] }; }
+        var home = homeRow(items, plan, cur, style, boxes);
+        if (home) {
+            /* Row 3 has More: row 2 needs no Places button of its own. */
+            plan.buttons = plan.buttons.filter(function (b) { return !b.places; });
+            if (style === 'c') {
+                if (activeTab === null && plan.mode === 'village') {
+                    var saved = store(TAB_KEY, null);
+                    if (home.some(function (t) { return t.tab === saved; })) { activeTab = saved; home = homeRow(items, plan, cur, style, boxes); }
+                }
+                var tp = activeTab ? tabPlan(items, activeTab) : null;
+                if (tp) { tp.hp = plan.hp; plan = tp; } else { activeTab = null; }
+            }
+        }
         lastItems = items;
         lastMode = plan ? plan.mode : '';
         renderSortRow(dock, plan ? boxes : null);
         dock.classList.toggle('has-sort', !!(plan && boxes));
-        var row = dock.querySelector('.nd-dock__row:not(.nd-dock__row--sort)');
+        renderHomeRow(dock, plan ? home : null);
+        dock.classList.toggle('has-home', !!(plan && home));
+        var row = dock.querySelector('.nd-dock__row:not(.nd-dock__row--sort):not(.nd-dock__row--home)');
         row.innerHTML = '';
         dock.hidden = !plan;
         document.body.classList.toggle('nd-has-dock', !!plan);
@@ -575,6 +786,8 @@
             hpBox.setAttribute('data-level', ratio <= 0.25 ? 'low' : (ratio <= 0.5 ? 'mid' : 'ok'));
             hpBox.querySelector('.nd-dock__hptext').textContent = 'HP ' + hp.now + ' / ' + hp.max;
         }
+        /* Room under the page for however tall the dock is now. */
+        document.documentElement.style.setProperty('--nd-dock-h', dock.offsetHeight + 'px');
         if (watch) { watch.takeRecords(); }
     }
 
@@ -849,6 +1062,28 @@
                 render();
             });
             row.appendChild(b);
+        });
+        var styles = box.querySelector('.nd-layoutpick__row--dock');
+        if (!styles) {
+            var title = document.createElement('div');
+            title.className = 'nd-layoutpick__title';
+            title.textContent = 'Bottom menu';
+            box.appendChild(title);
+            styles = document.createElement('div');
+            styles.className = 'nd-layoutpick__row nd-layoutpick__row--dock';
+            box.appendChild(styles);
+        }
+        styles.innerHTML = '';
+        STYLES.forEach(function (st) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            var on = dockStyle() === st[0];
+            b.className = 'nd-layoutpick__opt' + (on ? ' is-on' : '');
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.textContent = st[1];
+            b.title = st[2];
+            b.addEventListener('click', function () { keep(STYLE_KEY, st[0]); activeTab = null; render(); });
+            styles.appendChild(b);
         });
     }
 

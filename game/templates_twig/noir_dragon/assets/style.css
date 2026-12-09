@@ -1116,8 +1116,8 @@ a:focus-visible { outline: 2px solid var(--nd-emerald); outline-offset: 2px; bor
 
 /* Room for the dock as well as the tab bar. */
 @media (max-width: 991.98px) {
-    body.nd-has-dock .nd-shell { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-    body.nd-has-sort .nd-shell { padding-bottom: calc(225px + env(safe-area-inset-bottom)); }
+    /* The dock measures itself (--nd-dock-h); 64px is the tab bar. */
+    body.nd-has-dock .nd-shell { padding-bottom: calc(var(--nd-dock-h, 110px) + 64px + 12px + env(safe-area-inset-bottom)); }
 }
 
 /* Skills & targets sheet, slides up from the bottom. */
@@ -1792,3 +1792,51 @@ a.button.revenge-btn:hover {
     color: #fff;
     box-shadow: 0 6px 18px rgba(255, 90, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
+
+/* Row 3 of the dock: the player's choice of bottom menu (A, B or C). */
+.nd-dock__row--home { margin-top: 6px; }
+.nd-dock__row--home[hidden] { display: none; }
+.nd-dock__btn--home {
+    min-height: 40px;
+    flex-direction: row;
+    gap: 5px;
+    font-size: 0.68rem;
+    color: var(--nd-text-dim);
+    background: rgba(255, 255, 255, 0.025);
+    border-color: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.nd-dock__btn--home span {
+    overflow: hidden;
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    letter-spacing: 0.02em;
+}
+.nd-dock__btn--home svg { width: 16px; height: 16px; flex: none; }
+.nd-dock__btn--home.is-on {
+    color: var(--nd-emerald-hi);
+    border-color: var(--nd-emerald-hi);
+    background: rgba(var(--nd-accent-rgb), 0.12);
+}
+.nd-dock__btn--gear {
+    flex: 0 0 40px;
+    min-height: 40px;
+    padding: 0;
+    color: var(--nd-text-dim);
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+.nd-dock__btn--gear svg { width: 18px; height: 18px; }
+.nd-dock.has-home .nd-dock__btn:not(.nd-dock__btn--home):not(.nd-dock__btn--gear) { min-height: 48px; }
+
+/* A waiting revenge, in row 1. */
+.nd-dock__box--revenge { --box: #ff7f6e; flex: 1 1 100%; }
+.nd-dock__box--revenge small { color: var(--nd-text); }
+
+/* The bottom-menu chooser: the chosen style is marked. */
+.nd-sheet__item.is-on { border-color: var(--nd-emerald-hi); }
