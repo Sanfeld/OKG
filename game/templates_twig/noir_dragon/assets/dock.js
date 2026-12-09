@@ -395,7 +395,21 @@
     }
 
     /* Row 1 also carries a waiting Revenge (the revenge module's link in the village). */
+    /* A live duel challenge waits in the header's grants slot: row 1 answers it. */
+    function challengeRow() {
+        var out = [];
+        document.querySelectorAll('[data-lotgd-slot="grants"] a[href]').forEach(function (a) {
+            var info = parse(a.getAttribute('href'));
+            if (!info || info.page !== 'encounter.php' || here().page === 'encounter.php') { return; }
+            var who = text(a).replace(/\s*challenges you.*$/i, '');
+            out.push({ it: { a: a, key: info.key }, box: 'duel', label: '\u2694 Duel challenge', note: who ? who + ' \u2013 tap to answer' : 'Tap to answer', title: text(a) });
+        });
+        return out.length ? out.slice(0, 1) : null;
+    }
+
     function nowRow(items) {
+        var duel = challengeRow();
+        if (duel) { return duel; }
         var boxes = sortRow(items);
         if (boxes) { return boxes; }
         var rev = find(items, function (it) { return it.page === 'runmodule.php' && it.q.get('module') === 'revenge' && it.q.get('op') === 'strike'; });
@@ -458,7 +472,7 @@
     }
 
     function homeRow(items, plan, cur, style, now) {
-        if (!plan || plan.mode === 'fight' || plan.mode === 'admin') { return null; }
+        if (!plan || plan.mode === 'fight' || plan.mode === 'duel' || plan.mode === 'admin') { return null; }
         var used = {};
         plan.buttons.forEach(function (b) { if (b.it) { used[b.it.key] = true; } });
         (now || []).forEach(function (b) { if (b.it) { used[b.it.key] = true; } });
@@ -598,8 +612,35 @@
         });
     }
 
+    /* The duelling ground: the page's own buttons (forms and the duel's choices) as the dock. */
+    function duelPlan(cur) {
+        if (cur.page !== 'encounter.php') { return null; }
+        var content = document.querySelector('[data-lotgd-region="content"]');
+        if (!content) { return null; }
+        var buttons = [];
+        content.querySelectorAll('[data-lotgd-duel-choice]').forEach(function (el) {
+            var choice = el.getAttribute('data-lotgd-duel-choice');
+            var kinds = { attack: ['primary', 'fight'], guard: ['action', null], surrender: ['quiet', 'run'] };
+            var k = kinds[choice] || ['action', null];
+            buttons.push({ el: el, label: text(el) || choice, kind: k[0], icon: k[1] });
+        });
+        if (!buttons.length) {
+            content.querySelectorAll('form[action*="op=answer"]').forEach(function (form) {
+                var submit = form.querySelector('input[type="submit"], button[type="submit"], button:not([type])');
+                if (!submit) { return; }
+                var label = (submit.value || text(submit) || '').trim();
+                var accept = /accept/i.test(label) || !!form.querySelector('input[name="answer"][value="accept"]');
+                buttons.push({ el: submit, label: label || (accept ? 'Accept' : 'Decline'), kind: accept ? 'primary' : 'quiet', icon: accept ? 'fight' : 'back' });
+            });
+        }
+        if (!buttons.length) { return null; }
+        return { mode: 'duel', buttons: buttons };
+    }
+
     function choosePlan(items) {
         var cur = here();
+        var duel = duelPlan(cur);
+        if (duel) { return duel; }
         var fight = fightPlan(items);
         if (fight) { return fight; }
         if (ADMIN.test(cur.page)) { return adminPlan(items, cur); }
@@ -683,6 +724,15 @@
         clearTimeout(busyTimer);
         busyTimer = setTimeout(function () { dock.classList.remove('is-busy'); }, 4000);
         if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* optional */ } }
+        if (it.el) {
+            /* A button of the page itself (a duel choice, Accept): the page does the rest. */
+            if (it.el.hasAttribute('data-lotgd-duel-choice')) {
+                clearTimeout(busyTimer);
+                busyTimer = setTimeout(function () { dock.classList.remove('is-busy'); }, 1500);
+            }
+            it.el.click();
+            return;
+        }
         remember(it.a);
         it.a.click();
     }
@@ -772,7 +822,7 @@
             el.querySelector('span').textContent = b.label;
             el.title = b.label;
             el.addEventListener('click', function () {
-                if (b.places) { openPlaces(); } else if (b.sheet) { openSheet(b); } else { go(b.it); }
+                if (b.places) { openPlaces(); } else if (b.sheet) { openSheet(b); } else { go(b.el ? b : b.it); }
             });
             row.appendChild(el);
         });
@@ -1350,6 +1400,12 @@
             ['#leftSidebar .offcanvas-body', '#rightSidebar .offcanvas-body'].forEach(function (sel) {
                 var el = document.querySelector(sel);
                 if (el) { watch.observe(el, { childList: true, subtree: true }); }
+            });
+            /* A duel challenge arriving, and the duel's rounds, change these in place. */
+            var live = new MutationObserver(schedule);
+            ['[data-lotgd-slot="grants"]', '[data-lotgd-region="content"]'].forEach(function (sel) {
+                var el = document.querySelector(sel);
+                if (el) { live.observe(el, { childList: true, subtree: true }); }
             });
         }
     });
