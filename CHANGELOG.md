@@ -5,6 +5,15 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.50
+
+- **Two new jobs.** **Concrete Cutter** (wire saw, core drill, wall saw): concrete pieces defend 20% less. **Asbestos Abatement** (tents, negative pressure, full PPE): PPE protects 15% better all day. **Demolition** is now the metal job -- pipes, steel, floors and grating: metal pieces defend 20% less, on top of its extra fights. O1 got eight new concrete pieces (machine foundations, the turbine pedestal, pit and pool walls, the drywell floor slab, the fuel pool wall...), so Concrete Cutters have work all the way through.
+- **Change job once.** Every player can change job one time: **Change job (once)** under Info in Simpevarp.
+- **New O1 event: "Through the wall"** (module *Through the wall*, Forest Specials). A work order to core-drill a concrete wall: scan first (a turn; free for Concrete Cutters with their rebar detector) for a safe cut, or just cut for more -- unless you hit a **live cable** (half your hit points, two turns, and **O1 runs on emergency lighting for everyone** for 30 minutes, with harder fights) or a **water pipe** (a flood: three turns, and a soaked tool until tomorrow). Concrete Cutters cut cleanest, Electricians find the cables.
+- **New O1 event: "The packed penetration"** (module *The packed penetration*, Forest Specials). Old packing around a pipe that might be asbestos: build a tent with extra PPE (two turns; one for Asbestos Abatement), walk away and report it, or risk pulling it out without a tent (Asbestos Abatement 85%, Radiation Protection 60%, others 50%). If the risk fails, **O1 is sealed for everyone**: the Plant Gate offers **O1 SEALED: asbestos cleanup**, where every turn of work pays a little and fills a shared bar (Asbestos Abatement counts double); a full bar means a clean air measurement and O1 reopens. If nobody finishes, O1 reopens by itself after two game days. Staff can reopen it at once by unticking **O1 sealed** in the module's settings.
+- **HSE course: Asbestos awareness.** Whoever sealed O1 must pass it before working there again: five questions out of seven (what to do first, why fibres are dangerous, mesothelioma, negative pressure, wet removal and the H-class vacuum, hazardous-waste packaging, the air measurement), four right to pass. Fail, and HSE keeps your badge until tomorrow.
+- Both new events count towards the daily limit of O1 events, like the other HSE courses.
+
 ## 2026.12.49
 
 - **Fixed: iPhone players thrown back to the login page.** The login worked, but the next page arrived without the login cookie. On iPhone and iPad, Safari loses cookies on pages the game's offline helper (its service worker) fetches; it now leaves Safari's page loads alone. iPhones only lose the "no connection" page.

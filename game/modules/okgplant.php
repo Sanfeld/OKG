@@ -95,16 +95,19 @@ function okgplant_components(): array
             ['Seized Bench Vise', 'Jaws of rust', 'It finally lets go. It goes in the clean scrap box.', 'You are held firmly in place. Forever.'],
             ['Tangle of Welding Cables', 'Knots no one can undo', 'You cut through the knot. Alexander the Great would be proud.', 'You tripped over it. Everyone does.'],
             ['Old Lathe', 'Spinning chuck', 'Cut into four tidy pieces. The chuck goes in a box of its own.', 'Never wear loose sleeves near a lathe. Now you know why.'],
+            ['Machine Foundation', 'Grout and anchor bolts', 'Wall-sawed free. The anchor bolts come out last, one by one.', 'You leaned on an anchor bolt. It did not lean back.'],
         ],
         3 => [
             ['Lube Oil Tank', 'Slippery floor', 'Drained, cut and boxed. The floor will still be slippery next year.', 'You slipped. Nobody laughed. Well, one person laughed.'],
             ['Crane Rail Section', 'Twelve metres of steel', 'You cut it into lengths that fit in the box. Exactly.', 'It was heavier than the lifting plan said.'],
             ['Rusted Handrail', 'Flaking paint of unknown vintage', 'Sampled, cut and boxed. The paint goes to the lab.', 'The paint sample came back. So did you, on a stretcher.'],
+            ['Turbine Pedestal', 'Two metres of reinforced concrete', 'Cut into blocks with the wire saw and lifted out by the crane.', 'The wire saw jumped the pulley. So did you.'],
         ],
         4 => [
             ['Condenser Tube Bundle', 'Ten thousand thin tubes', 'Cut by the thousand. You will dream about tubes tonight.', 'The tubes won. There were simply too many of them.'],
             ['Low-Pressure Turbine Casing', 'Enormous steel shell', 'Segmented and boxed. The lifting crew in their light green helmets give you a thumbs up.', 'The casing came down a little earlier than planned.'],
             ['Seawater Inlet Pipe', 'Barnacles and mussels', 'Scraped, cut and boxed. The mussels stay in the Baltic.', 'Defeated by mussels. It happens to the best of us.'],
+            ['Condenser Pit Wall', 'Seawater-soaked concrete', 'Core-drilled, split and loaded. The pit is open to the sky.', 'Forty years of seawater had loosened it. Just not where you were cutting.'],
         ],
         5 => [
             ['Feedwater Pump', 'Grinding impeller', 'Unbolted, lifted out and boxed. It pumped for forty years.', 'It still had one last push left in it.'],
@@ -115,6 +118,7 @@ function okgplant_components(): array
             ['Cooling Water Pump', 'Vibrating bulk', 'Lifted, cut and boxed. The vibration stops forever.', 'You felt it shake. Then you felt nothing.'],
             ['Flange With Forty-Eight Bolts', 'Bolt number forty-seven', 'All forty-eight bolts out. Forty-seven of them fought you.', 'Bolt forty-seven snapped. So did your patience.'],
             ['Floor Drain Tank', 'Sludge of uncertain origin', 'Emptied, rinsed, cut and boxed. Nobody asks what the sludge was.', 'You looked too closely at the sludge.'],
+            ['Pump Plinth', 'Rebar cage', 'Sawed off at the floor. The rebar cage goes in a box of its own.', 'The rebar sprang back.'],
         ],
         7 => [
             ['Evaporator', 'Concentrated residues', 'Decontaminated as far as it will go, then boxed for the mountain.', 'The residues were more concentrated than you were.'],
@@ -125,16 +129,19 @@ function okgplant_components(): array
             ['Cable Tray Jungle', 'Forty years of extra cables', 'You cut through layer after layer. Every cable was "still in use".', 'Lost in the cable trays. Search and rescue has been notified.'],
             ['Instrument Rack', 'Blinking lights that mean nothing', 'Every card pulled, every rack cut. Boxed.', 'One lamp was still lit. You trusted it. Never trust the lamp.'],
             ['Ventilation Duct', 'Dust from 1972', 'Sealed, cut and boxed. The dust goes with it.', 'You breathed in some history.'],
+            ['Cable Penetration Wall', 'Sealed penetrations', 'Opened penetration by penetration. Every seal was sampled first.', 'You cut through something that was not on the drawing.'],
         ],
         9 => [
             ['Insulated Pipe Run', 'Mineral wool', 'Insulation off, pipe cut, everything boxed separately.', 'Barsebäck sends its regards.'],
             ['Pipe Snubber', 'Sudden lock-up', 'It locks one last time. You cut it free.', 'It held the pipe in an earthquake. It held you even better.'],
             ['Drywell Hatch', 'Two tonnes of steel door', 'Cut from its hinges and boxed. The drywell is open for good.', 'The hatch closed. You were on the wrong side.'],
+            ['Drywell Floor Slab', 'Rebar every ten centimetres', 'Sawed into slabs and lifted out through the hatch.', 'The slab tipped the wrong way.'],
         ],
         10 => [
             ['Blowdown Pipe', 'Stale air from below', 'Cut into sections and lifted out of the pool.', 'You went down to check. You are still down there.'],
             ['Pool Strainer', 'Clogged mesh', 'Strainer out, mesh boxed, lesson learned.', 'Clogged. Like the strainers at Barsebäck, and now you.'],
             ['Sludge Layer', 'Decades of settling', 'Vacuumed up into drums. The pool floor sees daylight.', 'You sank into the sludge, slowly.'],
+            ['Condensation Pool Wall', 'Steel liner on concrete', 'Liner peeled, concrete sawed. The pool is a hole in the ground now.', 'The liner held the water in for forty years. It held you too.'],
         ],
         11 => [
             ['Main Steam Isolation Valve', 'Spring-loaded slam', 'It slams shut one last time. Then you cut it up.', 'It closed in three seconds, just like the tech spec said.'],
@@ -150,6 +157,7 @@ function okgplant_components(): array
             ['Fuel Pool Rack', 'Neutron-absorbing plates', 'Cut under water and boxed for the mountain.', 'You leaned too far over the pool.'],
             ['Fuel Handling Machine', 'Mechanical grab', 'Dismantled piece by piece. The grab goes last.', 'It grabbed. It does not let go.'],
             ['Reactor Hall Crane Hook', 'Swinging tonnes', 'Lowered one last time, cut and boxed.', 'The hook swung. You did not duck.'],
+            ['Fuel Pool Wall', 'Stainless liner and heavy concrete', 'Cut with diamond wire under strict dose control. Done.', 'Heavy concrete is heavy. You found out how heavy.'],
         ],
         14 => [
             ['Steam Separator', 'Dense steel stack', 'Cut under water, remotely, and boxed for the mountain.', 'Too hot to go near. You went near.'],
@@ -165,6 +173,27 @@ function okgplant_components(): array
             ['Biological Shield Plug', 'Hundreds of tonnes', 'Wire-sawed into blocks and boxed.', 'It was built to stop everything. It stopped you.'],
         ],
     ];
+}
+
+/**
+ * What a plant piece is made of, for the jobs: concrete (Concrete Cutter),
+ * electrical (Electrician), office and sludge (nobody's speciality) and
+ * metal (Demolition) for everything else: pipes, valves, pumps, tanks,
+ * steel, floors and grating.
+ */
+function okgplant_material(string $name): string
+{
+    static $concrete = ['Machine Foundation', 'Turbine Pedestal', 'Condenser Pit Wall', 'Pump Plinth', 'Cable Penetration Wall',
+        'Drywell Floor Slab', 'Condensation Pool Wall', 'Fuel Pool Wall', 'Activated Concrete Wall', 'Biological Shield Plug'];
+    static $electrical = ['Tangle of Welding Cables', 'Cable Tray Jungle', 'Instrument Rack', 'Forgotten Coffee Machine'];
+    static $other = ['Filing Cabinet of Procedures', 'Abandoned Office Chair', 'Sludge Layer'];
+    if (in_array($name, $concrete, true)) {
+        return 'concrete';
+    }
+    if (in_array($name, $electrical, true)) {
+        return 'electrical';
+    }
+    return in_array($name, $other, true) ? 'other' : 'metal';
 }
 
 /** Standard strength per level: [hp, attack, defense, exp, gold] (as the game's own creatures). */
