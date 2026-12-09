@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.55
+
+- **Job hints.** When picking a job, or making the one job change, each job now shows a vague, funny plus and minus instead of the exact perk. The exact perk is shown once you sign for the job.
+
 ## 2026.12.54
 
 - **Fixed: new module settings were off after an update.** When a module updates itself, the game reran its setup but never stored the defaults of settings the new version added, so they could read as off -- the one job change and the new job perks (Demolition's metal, Concrete Cutter's concrete, Asbestos Abatement's PPE) did nothing on an updated server. An update now stores the default of every new setting, and leaves the values you have set alone.
