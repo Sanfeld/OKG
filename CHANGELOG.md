@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.49
+
+- **Fixed: iPhone players thrown back to the login page.** The login worked, but the next page arrived without the login cookie. On iPhone and iPad, Safari loses cookies on pages the game's offline helper (its service worker) fetches; it now leaves Safari's page loads alone. iPhones only lose the "no connection" page.
+
 ## 2026.12.48
 
 - **Fixed: Revenge said "You are in the middle of a fight" when you were not**, and the page had no way on. The game keeps the last monster stored after every fight, and the check took that for a fight in progress. It now looks at the page you are on: only a real fight page stops the revenge, with a link back to that fight.
