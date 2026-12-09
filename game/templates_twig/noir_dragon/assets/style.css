@@ -1893,3 +1893,32 @@ a.button.revenge-btn:hover {
 .nd-qr { display: block; width: 100%; height: auto; }
 .nd-qr__bg { fill: rgb(var(--nd-accent-hi-rgb)); }
 .nd-qr__dots { fill: rgb(var(--nd-base-rgb)); }
+
+/* A duel challenge in the header: a button, not a line of text. */
+.mail-nav__grants { flex-basis: 100%; justify-content: center; }
+.mail-nav__grants a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.3em;
+    padding: 7px 14px;
+    border: 1px solid #ff7f6e;
+    background: rgba(255, 127, 110, 0.12);
+    font-weight: 600;
+    text-decoration: none;
+    animation: nd-pulse 1.6s ease-in-out infinite;
+}
+.mail-nav__grants a::after {
+    content: '\2694  Answer';
+    margin-left: 0.6em;
+    padding: 2px 8px;
+    background: #ff7f6e;
+    color: #1a0806;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Row 1: the challenge itself, as the biggest button on the screen. */
+.nd-dock__box--duel { --box: #ff7f6e; flex: 1 1 100%; animation: nd-pulse 1.6s ease-in-out infinite; }
+.nd-dock__box--duel small { color: var(--nd-text); }

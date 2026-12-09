@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.45
+
+- **Duel challenges you can't miss.** A challenge now arrives as a pulsing red button in the header (**⚔ Answer**) instead of a line of text, and on phones as a big **⚔ Duel challenge** button in row 1 of the dock, on any page. One tap opens the challenge.
+- **A duel menu at the bottom.** On the duelling ground the dock shows **Accept** and **Decline**, and during the duel the round's choices -- **Attack**, **Guard** and **Give up** -- as big buttons. The dock follows the duel as it updates in place.
+
 ## 2026.12.44
 
 - **Share the game with a QR code.** A QR button in the header (on every page, the login page too) and a **Share The Dismantling of OKG** row at the top of the Travel menu open a big QR code for the game's address, with **Share link** (phones) and **Copy link** buttons. The code is drawn in the colours of the skin you play with -- lime on Noir, red on Bloodmoon, ice blue on Frost and so on -- dark squares on the light accent, so every phone camera can read it. It always points at the address the game is opened from.
