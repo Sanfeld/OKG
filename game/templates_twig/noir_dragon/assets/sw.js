@@ -5,7 +5,7 @@
  * browser's error. POSTs, partial page updates and assets go straight to the
  * network untouched.
  */
-const CACHE = 'noir-dragon-v1';
+const CACHE = 'noir-dragon-v2';
 const BASE = '/templates_twig/noir_dragon/assets/';
 const OFFLINE = BASE + 'offline.html';
 
@@ -27,9 +27,19 @@ self.addEventListener('activate', (event) => {
     );
 });
 
+/*
+ * Safari (every browser on iPhone and iPad, and Safari on the Mac) loses the
+ * login cookie on pages a service worker fetches itself: a player logs in
+ * and the next page arrives without the cookie, so they land on the login
+ * page again. There, the worker leaves every request to the browser; the
+ * only thing lost is the offline page.
+ */
+const UA = (self.navigator && self.navigator.userAgent) || '';
+const WEBKIT = /iPhone|iPad|iPod/.test(UA) || (/Safari\//.test(UA) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/.test(UA));
+
 self.addEventListener('fetch', (event) => {
     const request = event.request;
-    if (request.mode !== 'navigate' || request.method !== 'GET') {
+    if (WEBKIT || request.mode !== 'navigate' || request.method !== 'GET') {
         return;
     }
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)));
