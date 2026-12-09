@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.43
+
+- **Fixed: "Module 'racehuman' was not found" warnings** (and raceelf, racedwarf) in Simpevarp right after updating. When the OKG plant module set itself up again, it asked the old race modules for their towns, and those were archived when the modules were tidied up. It now skips modules that are no longer there.
+
 ## 2026.12.42
 
 - **A three-row bottom menu on phones, in three styles to choose from.** Tap the gear at the end of the dock (or use **Bottom menu** at the end of the Travel menu) to pick one; the choice is kept on the phone.
