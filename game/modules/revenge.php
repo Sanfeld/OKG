@@ -22,6 +22,9 @@ function revenge_getmoduleinfo(): array
         'author' => 'Sanfeld',
         'category' => 'PVP',
         'download' => '',
+        // The Revenge button in the "You were killed" mail opens the fight
+        // from outside the page's links; op=strike checks everything itself.
+        'override_forced_nav' => true,
         'settings' => [
             'Revenge,title',
             'hours' => 'How long the chance for revenge lasts (real hours),range,1,168,1|48',
@@ -44,6 +47,7 @@ function revenge_install(): bool
     module_addhook('pvploss');
     module_addhook('pvpadjust');
     module_addhook('village');
+    module_addhook('mailread');
     return true;
 }
 
@@ -125,6 +129,29 @@ function revenge_dohook(string $hookname, array $args): array
             }
             break;
 
+        case 'mailread':
+            // A Revenge button under the "You were killed" system mail.
+            $message = $args['message'] ?? [];
+            if ((int) ($message['msgfrom'] ?? -1) !== 0 || strpos((string) ($args['rawsubject'] ?? ''), 'You were killed') === false) {
+                break;
+            }
+            if (!$session['user']['alive'] && revenge_target() > 0) {
+                $args['html'] .= "<p class='revenge-note'>" . appoencode(translate_inline('`7Back on your feet after the next new day, you can take your revenge.`0')) . '</p>';
+                break;
+            }
+            $killer = revenge_target();
+            $name = full_sanitize((string) get_module_pref('killername'));
+            if ($killer === 0 || $name === '' || strpos(full_sanitize((string) ($message['body'] ?? '')), $name) === false) {
+                break;
+            }
+            $href = 'runmodule.php?module=revenge&op=strike';
+            $label = htmlspecialchars(sprintf(translate_inline('Revenge on %s'), $name), ENT_QUOTES);
+            // Mail opens in its own window: send the game window there and close this one.
+            $args['html'] .= "<a class='button revenge-btn' href='$href' target='_top'"
+                . " onclick=\"if (window.opener && !window.opener.closed) { window.opener.location.href = this.href; window.close(); return false; }\">"
+                . $label . '</a>';
+            break;
+
         case 'village':
             if (!$session['user']['alive'] || revenge_target() === 0) {
                 break;
@@ -147,6 +174,16 @@ function revenge_run(): void
     global $session;
 
     page_header('Revenge');
+    if (trim((string) $session['user']['badguy']) !== '') {
+        // In the middle of a fight (the button can be pressed from the mail
+        // at any time): finish that first, back on the page it was on.
+        output("`7You are in the middle of a fight. Finish it first -- revenge will keep.`0`n");
+        if (!empty($session['user']['restorepage'])) {
+            addnav('Back to the fight', (string) $session['user']['restorepage']);
+        }
+        page_footer();
+        return;
+    }
     $killer = revenge_target();
     $row = null;
     if ($killer > 0) {

@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.40
+
+- **Revenge button in the "You were killed" mail.** The mail now ends with a red **Revenge on …** button that goes straight to the revenge fight in the game window (and closes the mail window). While you are still dead it says revenge waits until you are back on your feet; mid-fight, it asks you to finish that fight first. Needs the Revenge module; it picks up the change by itself.
+
 ## 2026.12.39
 
 - **Quit to the lunch room.** "Quit to the fields" is now "Quit to the lunch room", and the fields are the lunch room everywhere else too (the village menu heading, the news of fights there, the PvP page).

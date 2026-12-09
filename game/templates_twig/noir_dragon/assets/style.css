@@ -1783,3 +1783,12 @@ body.nd-body::after {
 
 /* A wide table (such as staff debug output) scrolls inside the panel instead of widening the page. */
 .nd-main { max-width: 100%; overflow-x: auto; }
+
+/* Revenge button under the "You were killed" mail. */
+a.button.revenge-btn,
+a.button.revenge-btn:hover {
+    border-color: rgba(255, 120, 100, 0.6);
+    background: linear-gradient(180deg, #ff7f6e, #d9432f);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(255, 90, 70, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
