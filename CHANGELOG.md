@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.38
+
+- **Sorting from the phone dock.** After an O1 win, the four boxes (Free, DFA, SMA, MLA) get their own row above Hunt and Heal, each in its colour with a short reminder (Recycle, Decon, Tape ends, Extra PPE). For Waste, the right box is marked. One tap sorts the piece, and the row goes away again.
+- **Better sized dock buttons in O1.** Hunt is still the biggest, but Slum, Thrill and Heal get room for their names, and the dock no longer runs off the side of the screen when a page has a wide table (staff debug output).
+
 ## 2026.12.37
 
 - **Fixed: "your navs are corrupted" when logging in after quitting to the fields and being killed there.** Since 2026.12.29 the login emptied the stored links, so the trip to the village (and on to the Shades) was refused. The stored links are kept again.

@@ -1041,6 +1041,61 @@ a:focus-visible { outline: 2px solid var(--nd-emerald); outline-offset: 2px; bor
 .nd-dock.is-busy .nd-dock__btn--primary { animation: nd-pulse 0.9s ease-in-out infinite; }
 @keyframes nd-pulse { 50% { opacity: 0.75; } }
 
+/* OKG: the Waste department's boxes after an O1 win, a row above Hunt and Heal. */
+.nd-dock__row--sort { margin-bottom: 7px; }
+.nd-dock__row--sort[hidden],
+.nd-dock__row[hidden] { display: none; }
+.nd-dock__box {
+    --box: var(--nd-text);
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px 2px;
+    border-radius: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 3px solid var(--box);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--box);
+    font-family: var(--nd-display);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 80ms ease, opacity 120ms ease;
+}
+.nd-dock__box small {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--nd-font);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--nd-text-dim);
+}
+.nd-dock__box:active { transform: scale(0.95); }
+.nd-dock__box--free { --box: var(--nd-emerald-hi); }
+.nd-dock__box--dfa { --box: #7cc4ff; }
+.nd-dock__box--sma { --box: var(--nd-gold); }
+.nd-dock__box--mla { --box: #ff7f6e; }
+.nd-dock__box.is-right { background: rgba(var(--nd-accent-rgb), 0.14); box-shadow: inset 0 0 0 1px var(--box); }
+.nd-dock__box.is-right small { color: var(--box); }
+.nd-dock.is-busy .nd-dock__box { opacity: 0.45; pointer-events: none; }
+
+/* Forest row: Hunt stays the biggest, but the others get room for their names. */
+.nd-dock[data-mode="forest"] .nd-dock__btn { min-height: 50px; }
+.nd-dock[data-mode="forest"] .nd-dock__btn--primary { flex-grow: 1.4; }
+.nd-dock[data-mode="forest"] .nd-dock__btn--quiet { font-size: 0.72rem; color: var(--nd-text); }
+.nd-dock.has-sort .nd-dock__btn { min-height: 46px; }
+.nd-dock.has-sort .nd-dock__btn svg { width: 20px; height: 20px; }
+
 .nd-dock__hp {
     display: flex;
     align-items: center;
@@ -1062,6 +1117,7 @@ a:focus-visible { outline: 2px solid var(--nd-emerald); outline-offset: 2px; bor
 /* Room for the dock as well as the tab bar. */
 @media (max-width: 991.98px) {
     body.nd-has-dock .nd-shell { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+    body.nd-has-sort .nd-shell { padding-bottom: calc(225px + env(safe-area-inset-bottom)); }
 }
 
 /* Skills & targets sheet, slides up from the bottom. */
@@ -1724,3 +1780,6 @@ body.nd-body::after {
     padding: 4px 22px 4px 10px; border: 1px solid rgba(var(--nd-accent-rgb), 0.3); border-radius: 6px;
     font-size: 0.82rem; white-space: nowrap; cursor: pointer; position: relative;
 }
+
+/* A wide table (such as staff debug output) scrolls inside the panel instead of widening the page. */
+.nd-main { max-width: 100%; overflow-x: auto; }

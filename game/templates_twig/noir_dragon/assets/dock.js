@@ -366,6 +366,50 @@
         return { mode: 'admin', buttons: buttons };
     }
 
+    /* OKG: after an O1 win the piece goes in one of the Waste department's boxes; they get their own row above Hunt and Heal. */
+    var BOXES = {
+        free: { label: 'Free', note: 'Recycle' },
+        dfa: { label: 'DFA', note: 'Decon' },
+        sma: { label: 'SMA', note: 'Tape ends' },
+        mla: { label: 'MLA', note: 'Extra PPE' }
+    };
+
+    function sortRow(items) {
+        var out = [];
+        items.forEach(function (it) {
+            if (it.page !== 'runmodule.php' || it.q.get('module') !== 'okgplant' || it.q.get('op') !== 'sort') { return; }
+            var box = it.q.get('box');
+            if (!BOXES[box] || out.some(function (o) { return o.box === box; })) { return; }
+            out.push({ it: it, box: box, label: BOXES[box].label, note: BOXES[box].note, right: /right box/i.test(it.label), title: it.label });
+        });
+        return out.length ? out : null;
+    }
+
+    function renderSortRow(dock, boxes) {
+        var top = dock.querySelector('.nd-dock__row--sort');
+        if (!top) {
+            top = document.createElement('div');
+            top.className = 'nd-dock__row nd-dock__row--sort';
+            top.setAttribute('role', 'group');
+            top.setAttribute('aria-label', 'Sort into a box');
+            dock.insertBefore(top, dock.firstChild);
+        }
+        top.innerHTML = '';
+        top.hidden = !boxes;
+        if (!boxes) { return; }
+        boxes.forEach(function (b) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'nd-dock__box nd-dock__box--' + b.box + (b.right ? ' is-right' : '');
+            el.innerHTML = '<b></b><small></small>';
+            el.querySelector('b').textContent = b.label;
+            el.querySelector('small').textContent = b.right ? '\u2713 Right box' : b.note;
+            el.title = b.title;
+            el.addEventListener('click', function () { go(b.it); });
+            top.appendChild(el);
+        });
+    }
+
     function choosePlan(items) {
         var cur = here();
         var fight = fightPlan(items);
@@ -489,12 +533,17 @@
         buildTravel();
         var items = readNav(root);
         var plan = choosePlan(items);
+        var boxes = sortRow(items);
+        if (!plan && boxes) { plan = { mode: 'sort', buttons: [] }; }
         lastItems = items;
         lastMode = plan ? plan.mode : '';
-        var row = dock.querySelector('.nd-dock__row');
+        renderSortRow(dock, plan ? boxes : null);
+        dock.classList.toggle('has-sort', !!(plan && boxes));
+        var row = dock.querySelector('.nd-dock__row:not(.nd-dock__row--sort)');
         row.innerHTML = '';
         dock.hidden = !plan;
         document.body.classList.toggle('nd-has-dock', !!plan);
+        document.body.classList.toggle('nd-has-sort', !!(plan && boxes));
         decorateTravel(items);
         if (watch) { watch.takeRecords(); }
         if (!plan) { return; }
@@ -502,6 +551,7 @@
         dock.setAttribute('aria-label', 'Actions');
 
         var shown = plan.buttons.slice(0, 6);
+        row.hidden = !shown.length;
         row.setAttribute('data-count', String(shown.length));
         shown.forEach(function (b) {
             var el = document.createElement('button');
