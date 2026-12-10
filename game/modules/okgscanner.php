@@ -44,6 +44,7 @@ function okgscanner_getmoduleinfo(): array
             'exits' => 'Pages that are outside (going there from O1 means the scanner),text|village healer inn bank weapons armor train gypsy stables lodge gardens rock clan pvp hof list',
             'healinside' => 'The healer from O1 is a first aid kit inside O1 (no scanner; leaving from there still means the scanner),bool|1',
             'showrisk' => 'Show the contamination risk in the stats while in O1?,bool|1',
+            'scansday' => 'Scans per game day; after that the scanner waves the player through until the next day (0 = no limit),range,0,20,1|4',
             'Risk (percent; it builds up between scans),title',
             'base' => 'Starting risk at every scan,range,0,20,1|2',
             'wrong' => 'Per box sent back by the Waste department,range,0,50,1|10',
@@ -82,6 +83,7 @@ function okgscanner_getmoduleinfo(): array
             'spot' => 'Where the skin contamination is (internal),viewonly|',
             'dest' => 'Where the player was going (internal),viewonly|',
             'quarantined' => 'In quarantine until the next day,bool|0',
+            'scanstoday' => 'Scans this game day,int|0',
             'cleanpasses' => 'Clean scans,int|0',
             'streak' => 'Clean scans in a row,int|0',
             'beststreak' => 'Longest clean streak,int|0',
@@ -186,6 +188,12 @@ function okgscanner_dohook(string $hookname, array $args): array
             }
             $exits = preg_split('/[\s,]+/', strtolower((string) get_module_setting('exits')), -1, PREG_SPLIT_NO_EMPTY);
             if (in_array($script, $exits, true)) {
+                $limit = (int) get_module_setting('scansday');
+                if ($limit > 0 && (int) get_module_pref('scanstoday') >= $limit && (string) get_module_pref('stage') === '') {
+                    // Enough scans for one day: waved through, straight to where the player was going.
+                    okgscanner_reset();
+                    break;
+                }
                 $dest = basename((string) ($_SERVER['REQUEST_URI'] ?? 'village.php'));
                 // Without the page-revision stamp (c=...), which would be stale by then.
                 $dest = preg_replace('/([?&])c=[^&]*/', '$1', $dest);
@@ -217,6 +225,7 @@ function okgscanner_dohook(string $hookname, array $args): array
             // A new day is a new shift: whatever happened yesterday, you start outside.
             okgscanner_reset();
             set_module_pref('quarantined', 0);
+            set_module_pref('scanstoday', 0);
             break;
 
         case 'charstats':
@@ -283,6 +292,7 @@ function okgscanner_run(): void
                 okgscanner_through();
                 break;
             }
+            set_module_pref('scanstoday', (int) get_module_pref('scanstoday') + 1);
             $risk = okgscanner_risk();
             if (mt_rand(1, 100) > $risk) {
                 okgscanner_clean("`7You put your hands in the slots and stand still. Ten seconds. `@Green light.`7 The gate opens.`0`n");
