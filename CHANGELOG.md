@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.58
+
+- **First aid kit texts redone:** band-aids in every size except yours, stitches with suspicious fishing line, and a promise that it will hurt later.
+
 ## 2026.12.57
 
 - **First aid kit inside O1.** The healer from O1 is now a first aid kit on the wall: you heal without going through the exit scanner, and leaving O1 from there still means the scanner. It has its own texts (plasters, expired eye-wash and an honesty box), the O1 menu and the bottom menu say First aid. Turn it off in the scanner's settings (*The healer from O1 is a first aid kit*) to have healing go through the scanner again.
