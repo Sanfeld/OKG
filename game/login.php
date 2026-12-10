@@ -308,6 +308,10 @@ if ($name != "") {
                 // and an empty list here would wipe the links op=logout stored.
                 $storedNavs = \Lotgd\Serialization::safeUnserialize((string) ($session['user']['allowednavs'] ?? ''));
                 $session['allowednavs'] = is_array($storedNavs) ? $storedNavs : [];
+                if ((string) $session['user']['restorepage'] === 'inn.php?op=strolldown') {
+                    // Slept at the inn: waking up there repeats nothing, so it is always allowed.
+                    $session['allowednavs']['inn.php?op=strolldown'] = true;
+                }
 
                 if (!empty($session['user']['restorepage'])) {
                     $link = "<a href='{$session['user']['restorepage']}'>{$session['user']['restorepage']}</a>";

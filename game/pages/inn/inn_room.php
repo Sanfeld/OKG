@@ -42,6 +42,9 @@ if ($pay) {
             $session['user']['location'] = $iname;
             $session['user']['loggedin'] = 0;
             $session['user']['restorepage'] = "inn.php?op=strolldown";
+            // Waking up at the inn is the one way back in: without it in the stored
+            // links, logging in again ended on badnav.php ("Your navs are corrupted").
+            $session['allowednavs'] = ['inn.php?op=strolldown' => true];
             Accounts::saveUser();
         }
         $session = array();
