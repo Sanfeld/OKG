@@ -34,7 +34,7 @@ class Forest
         Navigation::add('Navigation');
         VillageNav::render();
         Navigation::add('Heal');
-        Navigation::add('H?Healer\'s Hut', 'healer.php');
+        Navigation::add('H?First aid kit', 'healer.php');
         Navigation::add('Fight');
         Navigation::add('E?Enter a Room', 'forest.php?op=search');
         if ($session['user']['level'] > 1) {

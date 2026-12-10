@@ -42,6 +42,7 @@ function okgscanner_getmoduleinfo(): array
         'settings' => [
             'O1 exit scanner,title',
             'exits' => 'Pages that are outside (going there from O1 means the scanner),text|village healer inn bank weapons armor train gypsy stables lodge gardens rock clan pvp hof list',
+            'healinside' => 'The healer from O1 is a first aid kit inside O1 (no scanner; leaving from there still means the scanner),bool|1',
             'showrisk' => 'Show the contamination risk in the stats while in O1?,bool|1',
             'Risk (percent; it builds up between scans),title',
             'base' => 'Starting risk at every scan,range,0,20,1|2',
@@ -173,6 +174,14 @@ function okgscanner_dohook(string $hookname, array $args): array
                 break;
             }
             if (!get_module_pref('inside')) {
+                break;
+            }
+            if ($script === 'healer' && get_module_setting('healinside')) {
+                // The first aid kit inside O1: heal and go back in; leaving from there still means the scanner.
+                $kit = dirname(__DIR__) . '/config/okg-firstaid.php';
+                if (is_file($kit)) {
+                    \Lotgd\Translator::okgOverride((array) require $kit);
+                }
                 break;
             }
             $exits = preg_split('/[\s,]+/', strtolower((string) get_module_setting('exits')), -1, PREG_SPLIT_NO_EMPTY);
