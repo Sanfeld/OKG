@@ -237,7 +237,7 @@
             } else if (it.page === 'forest.php' && op === 'dragon') {
                 buttons.push({ it: it, label: 'O3', icon: 'dragon', kind: 'gold', order: 4 });
             } else if (it.page === 'healer.php' && !op) {
-                buttons.push({ it: it, label: 'Heal', icon: 'heal', kind: 'heal', order: 3 });
+                buttons.push({ it: it, label: 'First aid', icon: 'heal', kind: 'heal', order: 3 });
             }
         });
         if (!buttons.some(function (b) { return b.kind === 'primary'; })) { return null; }

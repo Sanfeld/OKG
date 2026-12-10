@@ -284,8 +284,20 @@ class Translator
      * OKG: whole texts replaced from config/okg-texts.php (the village, bank,
      * Clab, simulator and O3 pages). Only an exact match is replaced.
      */
+    /** OKG: whole texts swapped for this page only (the first aid kit in O1). */
+    private static array $okgOverride = [];
+
+    /** OKG: swap these whole texts on this page only, ahead of config/okg-texts.php. */
+    public static function okgOverride(array $texts): void
+    {
+        self::$okgOverride = $texts + self::$okgOverride;
+    }
+
     public static function okgTexts(string $text): string
     {
+        if (isset(self::$okgOverride[$text])) {
+            return (string) self::$okgOverride[$text];
+        }
         static $texts = null;
         if ($texts === null) {
             $file = dirname(__DIR__, 2) . '/config/okg-texts.php';
