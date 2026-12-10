@@ -44,7 +44,8 @@ function okgscanner_getmoduleinfo(): array
             'exits' => 'Pages that are outside (going there from O1 means the scanner),text|village healer inn bank weapons armor train gypsy stables lodge gardens rock clan pvp hof list',
             'healinside' => 'The healer from O1 is a first aid kit inside O1 (no scanner; leaving from there still means the scanner),bool|1',
             'showrisk' => 'Show the contamination risk in the stats while in O1?,bool|1',
-            'scansday' => 'Scans per game day; after that the scanner waves the player through until the next day (0 = no limit),range,0,20,1|4',
+            'scanchance' => 'Chance that leaving O1 means the scanner (percent; the rest are waved through),range,0,100,5|35',
+            'scansday' => 'At most this many scans per player per game day; after that everyone is waved through until the next day (0 = no limit),range,0,20,1|4',
             'Risk (percent; it builds up between scans),title',
             'base' => 'Starting risk at every scan,range,0,20,1|2',
             'wrong' => 'Per box sent back by the Waste department,range,0,50,1|10',
@@ -188,11 +189,14 @@ function okgscanner_dohook(string $hookname, array $args): array
             }
             $exits = preg_split('/[\s,]+/', strtolower((string) get_module_setting('exits')), -1, PREG_SPLIT_NO_EMPTY);
             if (in_array($script, $exits, true)) {
-                $limit = (int) get_module_setting('scansday');
-                if ($limit > 0 && (int) get_module_pref('scanstoday') >= $limit && (string) get_module_pref('stage') === '') {
-                    // Enough scans for one day: waved through, straight to where the player was going.
-                    okgscanner_reset();
-                    break;
+                if ((string) get_module_pref('stage') === '') {
+                    // Not every exit is scanned: a random share of them, and at most so many a game day.
+                    $limit = (int) get_module_setting('scansday');
+                    $full = $limit > 0 && (int) get_module_pref('scanstoday') >= $limit;
+                    if ($full || mt_rand(1, 100) > (int) get_module_setting('scanchance')) {
+                        okgscanner_reset(); // waved through, straight to where the player was going
+                        break;
+                    }
                 }
                 $dest = basename((string) ($_SERVER['REQUEST_URI'] ?? 'village.php'));
                 // Without the page-revision stamp (c=...), which would be stale by then.
