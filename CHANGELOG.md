@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.59
+
+- **Scanner limit per game day.** After a player's 4th scan of the game day, the O1 scanner waves them through until the next day. Adjust the number in the scanner's settings (*Scans per game day*; 0 = no limit).
+
 ## 2026.12.58
 
 - **First aid kit texts redone:** band-aids in every size except yours, stitches with suspicious fishing line, and a promise that it will hurt later.
