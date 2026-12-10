@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.61
+
+- **No hint in the bottom menu.** On pages with several choices (the answers of an HSE special like Chernobyl), the first choice was highlighted, which looked like a hint. Now all choices look the same; only a page's single next step is highlighted.
+
 ## 2026.12.60
 
 - **Random scans.** Leaving O1 no longer always means the scanner: each exit has a chance of a scan (35% by default), with at most 4 scans per player per game day; after that everyone is waved through until the next day. Both are in the scanner's settings (*Chance that leaving O1 means the scanner* and *At most this many scans per game day*).

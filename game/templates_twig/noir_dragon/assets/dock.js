@@ -346,7 +346,7 @@
         var out = [];
         var n = local.length > max ? max - 1 : max;
         local.slice(0, n).forEach(function (it, i) {
-            out.push({ it: it, label: it.label, kind: i === 0 ? 'primary-soft' : 'action', wrap: true });
+            out.push({ it: it, label: it.label, kind: i === 0 && local.length === 1 ? 'primary-soft' : 'action', wrap: true }); /* several choices (an HSE special's answers): none looks like the right one */
         });
         if (local.length > n) { out.push({ sheet: local, label: 'More', title: 'Actions', icon: 'more', kind: 'quiet' }); }
         return out;
