@@ -12,6 +12,15 @@ declare(strict_types=1);
  */
 
 return [
+    // Money: tiger saw blades (never enough of them) and fika coupons (the rare stuff).
+    'gold pieces' => 'tiger saw blades',
+    'gold piece' => 'tiger saw blade',
+    'Gold' => 'Blades',
+    'gold' => 'blades',
+    'Gems' => 'Fika coupons',
+    'gems' => 'fika coupons',
+    'Gem' => 'Fika coupon',
+    'gem' => 'fika coupon',
     // The rest of the map (Simpevarp, Clab, M/S Sigrid, the simulator, the fund, O3).
     'the Legend of the Green Dragon' => 'The Dismantling of OKG',
     'The Legend of the Green Dragon' => 'The Dismantling of OKG',

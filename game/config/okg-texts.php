@@ -120,4 +120,27 @@ return [
         => "`\$Fighting down every urge to call in sick, you walk into O3's reactor building, hoping to catch the outage on a quiet day.",
     "Sadly, this is not to be the case, for as you round a corner within the cave you discover the great beast sitting on its haunches on a huge pile of gold, picking its teeth with a rib."
         => "There are no quiet days in an outage. Round the corner it rises before you: a thousand open work orders, a schedule three weeks behind and a mountain of permits, picking its teeth with a torque wrench.",
+
+    // ---- The Coffee Machine (gypsy.php): the phone down to Clab ----
+    "Gypsy Seer's tent" => "The Coffee Machine",
+    "`5You duck into a gypsy tent like many you have seen throughout the realm."
+        => "`5You join the queue at the coffee machine in the break room, the same kind that stands in every break room at OKG.",
+    "All of them promise to let you talk with the deceased, and most of them surprisingly seem to work."
+        => "It makes three kinds of coffee, and all three taste like the inside of a filter housing.",
+    "There are also rumors that the gypsy have the power to speak over distances other than just those of the afterlife."
+        => "Next to it hangs an old grey phone with a direct line down to Clab, 30 metres down, where the ones who did not make it sit and wait for the next day.",
+    "In typical gypsy style, the old woman sitting behind a somewhat smudgy crystal ball informs you that the dead only speak with the paying."
+        => "Since the last reorganisation, the coffee machine and the phone share a coin slot, and it only takes tiger saw blades.",
+    "\"`!For you, %s, the price is a trifling `^%s`! gold.`5\", she rasps."
+        => "A note taped over the slot says: \"`!For you, %s: `^%s`! gold a call. No refunds.`5\"",
+    "my pretty" => "colleague",
+    "my handsome" => "colleague",
+    "Seance" => "The phone",
+    "Pay to talk to the dead (%s gold)" => "Call Clab (%s gold)",
+    "`5You offer the old gypsy woman your `^%s`5 gold for your gen-u-wine say-ance, however she informs you that the dead may be dead, but they ain't cheap."
+        => "`5You feed your last `^%s`5 gold into the slot. The machine thinks about it, spits them back out and pours you a cup of hot water. The dead may be dead, but the line down to Clab ain't cheap.",
+    "In a deep trance, you talk with the shades" => "On the phone to Clab",
+    "`5While in a deep trance, you are able to talk with the dead:`n"
+        => "`5Over a crackling line, past the hum of the coffee machine, you can hear the ones down in Clab:`n",
+    "Snap out of your trance" => "Hang up",
 ];

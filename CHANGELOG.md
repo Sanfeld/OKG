@@ -5,6 +5,12 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.63
+
+- **Blades and fika coupons.** Gold is now tiger saw blades (never enough of them) and gems are fika coupons, everywhere the game shows them.
+- **The Coffee Machine, reworked.** No more gypsy tent: the coffee machine in the break room shares its coin slot with an old phone straight down to Clab, where you can call the dead (for blades).
+- **Coloured name badges** (new module *okgbadge*). The label maker next to the Coffee Machine prints your name in colour: 2000 blades for the first badge, 250 after that. Prices, the most colours, bold, italics and the news line are in its settings. Based on the core *Name Colorization* module, which cost donation points in the Lodge.
+
 ## 2026.12.62
 
 - **Fixed: "Your navs are corrupted" after sleeping at the inn.** Logging back in after taking a room ended on the bad navs page instead of waking up at the inn. Players already asleep wake up properly too.
