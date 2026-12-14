@@ -175,7 +175,7 @@ function Add-History([string]$Text) {
 # ---------------------------------------------------------------------------
 function Update-Check {
     try {
-        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing `
+        $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing -TimeoutSec 60 `
             -Headers @{ 'User-Agent' = 'OKG-Updater'; 'Accept' = 'application/vnd.github+json' }
         $zip = $rel.assets | Where-Object { $_.name -like 'okg-*.zip' } | Select-Object -First 1
         $sha = $rel.assets | Where-Object { $_.name -like 'okg-*.zip.sha256' } | Select-Object -First 1
@@ -309,8 +309,8 @@ function Install-Update([string]$Why) {
     New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
     $zip = Join-Path $WorkDir 'release.zip'
     $headers = @{ 'User-Agent' = 'OKG-Updater' }
-    Invoke-WebRequest -Uri $script:status.zipUrl -OutFile $zip -UseBasicParsing -Headers $headers
-    $shaText = (Invoke-WebRequest -Uri $script:status.shaUrl -UseBasicParsing -Headers $headers).Content
+    Invoke-WebRequest -Uri $script:status.zipUrl -OutFile $zip -UseBasicParsing -Headers $headers -TimeoutSec 600
+    $shaText = (Invoke-WebRequest -Uri $script:status.shaUrl -UseBasicParsing -Headers $headers -TimeoutSec 60).Content
     if ($shaText -is [byte[]]) { $shaText = [Text.Encoding]::ASCII.GetString($shaText) }
     $expected = ($shaText.Trim() -split '\s+')[0].ToUpperInvariant()
     $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
@@ -473,6 +473,55 @@ function Repair-UpdaterTask {
     }
 }
 
+# A watchdog beside the updater (2026.12.70): its own small task, as SYSTEM,
+# every 10 minutes. If the updater has not written its status for 15 minutes
+# (a run hung, as on 12 December), it stops the stuck run and starts it again.
+function Repair-Watchdog {
+    if (-not $PSCommandPath) { return }
+    $name = 'OKG Updater watchdog'
+    $updaterTask = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
+        @($_.Actions | Where-Object { $_.Arguments -and $_.Arguments.Contains($PSCommandPath) }).Count -gt 0
+    }) | Select-Object -First 1
+    if (-not $updaterTask) { return }
+    $dog = Join-Path (Split-Path $PSCommandPath) 'Watch-Updater.ps1'
+    $body = @"
+# Written by the OKG Updater. Restarts it when it has been silent for 15 minutes.
+`$ErrorActionPreference = 'Stop'
+`$log = '$LogFile'
+try {
+    `$s = Get-Content -LiteralPath '$StatusFile' -Raw | ConvertFrom-Json
+    `$seen = [int64]`$s.updaterSeenUnix
+    `$now = [int64]([DateTime]::UtcNow - [DateTime]'1970-01-01').TotalSeconds
+    if (`$seen -gt 0 -and (`$now - `$seen) -gt 900) {
+        Stop-ScheduledTask -TaskName '$($updaterTask.TaskName)' -TaskPath '$($updaterTask.TaskPath)' -ErrorAction SilentlyContinue
+        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { `$_.CommandLine -and `$_.CommandLine.Contains('$PSCommandPath') } |
+            ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }
+        Start-Sleep -Seconds 5
+        Start-ScheduledTask -TaskName '$($updaterTask.TaskName)' -TaskPath '$($updaterTask.TaskPath)'
+        Add-Content -LiteralPath `$log -Encoding UTF8 -Value ('{0:yyyy-MM-dd HH:mm:ss}  Watchdog: the updater was silent for {1} minutes; restarted it' -f (Get-Date), [int]((`$now - `$seen) / 60))
+    }
+} catch {
+    Add-Content -LiteralPath `$log -Encoding UTF8 -Value ('{0:yyyy-MM-dd HH:mm:ss}  Watchdog error: {1}' -f (Get-Date), `$_.Exception.Message)
+}
+"@
+    $current = if (Test-Path -LiteralPath $dog) { [IO.File]::ReadAllText($dog) } else { '' }
+    if ($current -ne $body) {
+        [IO.File]::WriteAllText($dog, $body, (New-Object Text.UTF8Encoding($true)))
+        Write-Log 'Watchdog script written'
+    }
+    if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { return }
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$dog`""
+    $every = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(2) -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Days 3650)
+    $boot = New-ScheduledTaskTrigger -AtStartup
+    $boot.Delay = 'PT10M'
+    $boot.Repetition = $every.Repetition
+    $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 5) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+    $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    Register-ScheduledTask -TaskName $name -Action $action -Trigger @($every, $boot) -Settings $settings -Principal $principal `
+        -Description 'Restarts the OKG Updater when it has been silent for 15 minutes.' -Force | Out-Null
+    Write-Log "Watchdog task '$name' created (every 10 minutes)"
+}
+
 function Repair-CronTask {
     $cron = Join-Path $Game 'cron.php'
     $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
@@ -573,7 +622,9 @@ function Repair-Performance {
 # Main
 # ---------------------------------------------------------------------------
 $mutex = New-Object Threading.Mutex($false, 'Global\OKGUpdater')
-if (-not $mutex.WaitOne(0)) { exit 0 }   # another run is busy
+$got = $false
+try { $got = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $got = $true }   # an earlier run died holding it: ours now
+if (-not $got) { exit 0 }   # another run is busy
 try {
     foreach ($d in $UpdDir, $Private) { if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null } }
 
@@ -584,9 +635,17 @@ try {
         try { Exit-Maintenance } catch { Remove-Item -LiteralPath $MaintenanceFlag -Force -ErrorAction SilentlyContinue }
     }
 
-    try { Repair-UpdaterTask } catch { Write-Log "Could not check the updater task: $($_.Exception.Message)" }
-    try { Repair-CronTask } catch { Write-Log "Could not check the maintenance task: $($_.Exception.Message)" }
-    try { Repair-Performance } catch { Write-Log "Could not apply the speed-ups: $($_.Exception.Message)" }
+    # The task and speed-up checks ask Windows (scheduled tasks, IIS) and can hang
+    # while Windows is busy installing updates: once an hour is enough.
+    $repairMark = Join-Path $Private 'repairs-checked.txt'
+    $repairDue = -not (Test-Path -LiteralPath $repairMark) -or ((Get-Date) - (Get-Item -LiteralPath $repairMark).LastWriteTime).TotalMinutes -ge 60
+    if ($repairDue) {
+        Set-Content -LiteralPath $repairMark -Value (Get-Date -Format 'yyyy-MM-dd HH:mm') -Encoding ASCII
+        try { Repair-UpdaterTask } catch { Write-Log "Could not check the updater task: $($_.Exception.Message)" }
+        try { Repair-Watchdog } catch { Write-Log "Could not check the watchdog: $($_.Exception.Message)" }
+        try { Repair-CronTask } catch { Write-Log "Could not check the maintenance task: $($_.Exception.Message)" }
+        try { Repair-Performance } catch { Write-Log "Could not apply the speed-ups: $($_.Exception.Message)" }
+    }
 
     # 1. Requests from the game's page, oldest first (each read once, then removed).
     #    Switches and checks are all applied; of update/rollback, the last one wins.
