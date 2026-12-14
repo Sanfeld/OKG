@@ -84,8 +84,65 @@ function okgjobs_hint(array $job): void
     output('`7%s`n`@+ %s`n`$- %s`0', $desc, $hint[0], $hint[1]);
 }
 
+/**
+ * OKG titles for getting through the O3 outage: a career at the plant instead
+ * of knights and gods. dk => [old male, old female, new male, new female].
+ * Only titles still as the game shipped them are changed, so titles edited in
+ * the Title Editor are kept.
+ */
+function okgjobs_titles(): void
+{
+    $titles = [
+        1 => ['Page', 'Page', 'Apprentice', 'Apprentice'],
+        2 => ['Squire', 'Squire', 'Helper', 'Helper'],
+        3 => ['Gladiator', 'Gladiatrix', 'Fitter', 'Fitter'],
+        4 => ['Legionnaire', 'Legioness', 'Journeyman', 'Journeywoman'],
+        5 => ['Centurion', 'Centurioness', 'Technician', 'Technician'],
+        6 => ['Sir', 'Madam', 'Senior Technician', 'Senior Technician'],
+        7 => ['Reeve', 'Reeve', 'Foreman', 'Forewoman'],
+        8 => ['Steward', 'Steward', 'Team Leader', 'Team Leader'],
+        9 => ['Mayor', 'Mayoress', 'Shift Supervisor', 'Shift Supervisor'],
+        10 => ['Baron', 'Baroness', 'Supervisor', 'Supervisor'],
+        11 => ['Count', 'Countess', 'Senior Supervisor', 'Senior Supervisor'],
+        12 => ['Viscount', 'Viscountess', 'Section Manager', 'Section Manager'],
+        13 => ['Marquis', 'Marchioness', 'Project Manager', 'Project Manager'],
+        14 => ['Chancellor', 'Chancelloress', 'Outage Manager', 'Outage Manager'],
+        15 => ['Prince', 'Princess', 'Department Head', 'Department Head'],
+        16 => ['King', 'Queen', 'Plant Manager', 'Plant Manager'],
+        17 => ['Emperor', 'Empress', 'Site Director', 'Site Director'],
+        18 => ['Angel', 'Angel', 'CEO', 'CEO'],
+        19 => ['Archangel', 'Archangel', 'Board Member', 'Board Member'],
+        20 => ['Principality', 'Principality', 'Chairman of the Board', 'Chairwoman of the Board'],
+        21 => ['Power', 'Power', 'Minister of Energy', 'Minister of Energy'],
+        22 => ['Virtue', 'Virtue', 'Legend of Simpevarp', 'Legend of Simpevarp'],
+        23 => ['Dominion', 'Dominion', 'Living Procedure', 'Living Procedure'],
+        24 => ['Throne', 'Throne', 'Walking Work Permit', 'Walking Work Permit'],
+        25 => ['Cherub', 'Cherub', 'Half-life', 'Half-life'],
+        26 => ['Seraph', 'Seraph', 'Isotope', 'Isotope'],
+        27 => ['Demigod', 'Demigoddess', 'Fission', 'Fission'],
+        28 => ['Titan', 'Titaness', 'Critical Mass', 'Critical Mass'],
+        29 => ['Archtitan', 'Archtitaness', 'Chain Reaction', 'Chain Reaction'],
+        30 => ['Undergod', 'Undergoddess', 'Meltdown Survivor', 'Meltdown Survivor'],
+        31 => ['God', 'Goddess', 'The Core', 'The Core'],
+    ];
+    $db = Database::getDoctrineConnection();
+    $t = Database::prefix('titles');
+    $a = Database::prefix('accounts');
+    foreach ($titles as $dk => [$oldm, $oldf, $newm, $newf]) {
+        $db->executeStatement("UPDATE $t SET male = ?, female = ? WHERE dk = ? AND male = ? AND female = ?", [$newm, $newf, $dk, $oldm, $oldf]);
+        // Players who already carry the old title (and no custom title) get the new one, in their name too.
+        foreach ([[$oldm, $newm, 0], [$oldf, $newf, 1]] as [$old, $new, $sex]) {
+            $db->executeStatement(
+                "UPDATE $a SET title = ?, name = CONCAT(?, SUBSTRING(name, ?)) WHERE title = ? AND sex = ? AND ctitle = '' AND name LIKE ?",
+                [$new, $new, strlen($old) + 1, $old, $sex, $old . ' %']
+            );
+        }
+    }
+}
+
 function okgjobs_install(): bool
 {
+    okgjobs_titles();
     foreach (['chooserace', 'setrace', 'newday', 'charstats', 'racenames', 'village'] as $hook) {
         module_addhook($hook);
     }

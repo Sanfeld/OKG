@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.66
+
+- **OKG career titles.** The titles for getting through the O3 outage are now a career at the plant instead of knights and gods: Apprentice, Helper, Fitter, Journeyman, Technician … Supervisor … Outage Manager, Plant Manager, CEO … and after that it gets nuclear: Half-life, Isotope, Fission, Critical Mass, Chain Reaction, Meltdown Survivor and finally The Core. Players who already have an old title get the new one. Titles you have changed yourself in the Title Editor are left alone.
+
 ## 2026.12.65
 
 - **The O3 outage fight, reworked.** The fight, the victory and the defeat no longer talk about a dragon: the outage attacks with a mountain of permits, closes with one final signature and, as it dies, tells you next year's outage schedule is already printing. You wake up a new hire on a bench in the changing rooms. Dragon points are now outage points, and the news says you got through the outage (or were buried alive under it).
