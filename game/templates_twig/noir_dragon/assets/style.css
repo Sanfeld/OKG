@@ -1930,3 +1930,8 @@ a.button.revenge-btn:hover {
 .nd-dock__box--job { --box: #ffd34d; flex: 1 1 0; }
 .nd-dock__box--revenge + .nd-dock__box--job, .nd-dock__row--sort .nd-dock__box--revenge:has(+ .nd-dock__box--job) { flex: 1 1 0; }
 .nd-dock__box--job small { color: var(--nd-text); }
+
+/* On shift now (okgonline): the list of players online. */
+.okgonline { width: 100%; border-collapse: collapse; }
+.okgonline th { text-align: left; font-weight: 600; opacity: .75; padding: .3em .5em; border-bottom: 1px solid rgba(255, 255, 255, .15); }
+.okgonline td { padding: .35em .5em; border-bottom: 1px solid rgba(255, 255, 255, .06); }
