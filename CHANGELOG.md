@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.68
+
+- **On shift now in the menus.** Simpevarp (under Info), O1 and Clab now have an **On shift now (N)** menu entry for anyone who wants to look: a list of who is online with their job, level, where they are and when they were last active, and a way back to where you came from. Both the menu entry and the stats panel list can be turned off in the module's settings.
+
 ## 2026.12.67
 
 - **On shift now** (new module *okgonline*, under Stat Display). The stats panel lists the players online right now and where they are: O1, Simpevarp or Clab. Settings: how many minutes counts as online (15), the most names shown (10), whether to show where they are, and whether to include yourself.
