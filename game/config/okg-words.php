@@ -12,6 +12,16 @@ declare(strict_types=1);
  */
 
 return [
+    // The final boss is the O3 outage: what is left of the dragon.
+    'slay the dragon' => 'get through the outage',
+    'Dragon Points' => 'Outage Points',
+    'Dragon Point' => 'Outage Point',
+    'dragon points' => 'outage points',
+    'dragon point' => 'outage point',
+    'the Dragon' => 'the Outage',
+    'the dragon' => 'the outage',
+    'Dragon' => 'Outage',
+    'dragon' => 'outage',
     // Money: tiger saw blades (never enough of them) and fika coupons (the rare stuff).
     'gold pieces' => 'tiger saw blades',
     'gold piece' => 'tiger saw blade',

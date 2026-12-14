@@ -121,6 +121,65 @@ return [
     "Sadly, this is not to be the case, for as you round a corner within the cave you discover the great beast sitting on its haunches on a huge pile of gold, picking its teeth with a rib."
         => "There are no quiet days in an outage. Round the corner it rises before you: a thousand open work orders, a schedule three weeks behind and a mountain of permits, picking its teeth with a torque wrench.",
 
+    // ---- The O3 outage: the fight, the victory and the defeat (dragon.php) ----
+    "Great Flaming Maw" => "a mountain of permits",
+    "`#%s`# has earned the title `&%s`# for having slain `@%s`& `^%s`# %s!"
+        => "`#%s`# has earned the title `&%s`# for having got through `@%s`& `^%s`# %s!",
+    "`n`n`&Because you have slain %s`& %s %s, you start with some extras.  You also keep additional permanent hitpoints you've earned.`n"
+        => "`n`n`&Because you have got through %s`& %s %s, you start with some extras.  You also keep additional permanent hitpoints you've earned.`n",
+    "`2Before you, the great dragon lies immobile, its heavy breathing like acid to your lungs."
+        => "`2Before you, the outage lies still: every work order signed off, every permit closed, the last scaffold coming down.",
+    "You are covered, head to toe, with the foul creature's thick black blood."
+        => "You are covered, head to toe, in grease, decon foam and other people's coffee.",
+    "The great beast begins to move its mouth.  You spring back, angry at yourself for having been fooled by its ploy of death, and watch for its huge tail to come sweeping your way."
+        => "Then the schedule on the wall begins to move. You spring back, sure it is about to add another week, and watch the door of the planning office for the next surprise.",
+    "But it does not."
+        => "But it does not come.",
+    "Instead the dragon begins to speak.`n`n"
+        => "Instead the outage begins to speak.`n`n",
+    "\"`^Why have you come here mortal?  What have I done to you?`2\" it says with obvious effort."
+        => "\"`^Why have you come here, worker? What have I done to you?`2\" it says, over the sound of the turbine spinning up.",
+    "\"`^Always my kind are sought out to be destroyed.  Why?  Because of stories from distant lands that tell of dragons preying on the weak?  I tell you that these stories come only from misunderstanding of us, and not because we devour your children.`2\""
+        => "\"`^Always my kind are rushed and cursed and fought. Why? Because of stories about outages that ran three months over? Those stories come from bad planning, not from me.`2\"",
+    "The beast pauses, breathing heavily before continuing, \"`^I will tell you a secret.  Behind me now are my eggs.  They will hatch, and the young will battle each other.  Only one will survive, but she will be the strongest.  She will quickly grow, and be as powerful as me.`2\""
+        => "It pauses, wheezing like a tired ventilation fan, before going on: \"`^I will tell you a secret. In the planning office behind me, next year's outage schedule is already printing. It will be longer than me, and harder, and it is already late.`2\"",
+    "Breath comes shorter and shallower for the great beast.`n`n"
+        => "Its breath comes shorter and shallower as the reactor goes critical.`n`n",
+    "\"`#Why do you tell me this?  Don't you know that I will destroy your eggs?`2\" you ask.`n`n"
+        => "\"`#Why do you tell me this? Don't you know that I will shred that schedule?`2\" you ask.`n`n",
+    "The great beast pauses, gathering the last of its energy.  \"`^Your kind cannot tolerate the blood of my kind.  Even if you survive, you will be a feeble creature, barely able to hold a weapon, your mind blank of all that you have learned.  No, you are no threat to my children, for you are already dead!`2\"`n`n"
+        => "The outage gathers the last of its energy. \"`^Nobody gets through an outage the same. Even if you make it, you will be a wreck, barely able to hold a screwdriver, your mind blank of all that you have learned. You are no threat to next year's outage, for you are already finished!`2\"`n`n",
+    "Realizing that already the edges of your vision are a little dim, you flee from the cave, bound to reach the healer's hut before it is too late."
+        => "Realizing that the edges of your vision are already a little dim, you stagger out of O3, bound for the first aid kit before it is too late.",
+    "Somewhere along the way you lose your weapon, and finally you trip on a stone in a shallow stream, sight now limited to only a small circle that seems to float around your head."
+        => "Somewhere along the way you lose your tools, and finally you trip over a cable drum in the car park, your sight now limited to a small circle that seems to float around your helmet.",
+    "As you lay, staring up through the trees, you think that nearby you can hear the sounds of the village."
+        => "As you lie there, staring up at the stack of O3, you think that nearby you can hear the sounds of Simpevarp.",
+    "Your final thought is that although you defeated the dragon, you reflect on the irony that it defeated you.`n`n"
+        => "Your final thought is that although you finished the outage, the outage finished you.`n`n",
+    "As your vision winks out, far away in the dragon's lair, an egg shuffles to its side, and a small crack appears in its thick leathery skin."
+        => "As your vision winks out, far away in the planning office, a printer whirs to life, and the first page of next year's outage schedule slides out.",
+    "`n`nYou fall forward, and remember at the last moment that you at least managed to grab some of the dragon's treasure, so maybe it wasn't all a total loss."
+        => "`n`nYou fall forward, and remember at the last moment that you at least pocketed a box of tiger saw blades from the outage stores, so maybe it wasn't a total loss.",
+    "`n`nYou wake up in the midst of some trees.  Nearby you hear the sounds of a village."
+        => "`n`nYou wake up on a bench in the changing rooms. Nearby you hear the sounds of Simpevarp.",
+    "Dimly you remember that you are a new warrior, and something of a dangerous Green Dragon that is plaguing the area.  You decide you would like to earn a name for yourself by perhaps some day confronting this vile creature."
+        => "Dimly you remember that you are a new hire, and that there is something called the O3 outage that everyone talks about in hushed voices. You decide you would like to make a name for yourself by some day getting through one.",
+    "`^You gain FIVE charm points for having defeated the dragon!`n"
+        => "`^You gain FIVE charm points for having survived the outage!`n",
+    "The creature's tail blocks the only exit to its lair!"
+        => "The exit turnstile is jammed by a queue of contractors. There is no way out!",
+    "`&With a mighty final blow, `@%s`& lets out a tremendous bellow and falls at your feet, dead at last."
+        => "`&With one final signature, `@%s`& lets out a long hiss of steam and closes, done at last.",
+    "`&%s has slain the hideous creature known as `@%s`&.  All across the land, people rejoice!"
+        => "`&%s has finished `@%s`&. All across OKG, people go home on time!",
+    "`%%s`5 has been slain when she encountered `@%s`5!!!  Her bones now litter the cave entrance, just like the bones of those who came before.`n%s"
+        => "`%%s`5 was buried alive under `@%s`5!!! Her work orders are still open, just like the work orders of everyone who came before.`n%s",
+    "`%%s`5 has been slain when he encountered `@%s`5!!!  His bones now litter the cave entrance, just like the bones of those who came before.`n%s"
+        => "`%%s`5 was buried alive under `@%s`5!!! His work orders are still open, just like the work orders of everyone who came before.`n%s",
+    "You pelt into the inn as if the Devil himself is at your heels.  Slowly you catch your breath and look around.`n"
+        => "You burst into the inn and call in sick from the phone behind the bar. Slowly you catch your breath and look around.`n",
+
     // ---- The Coffee Machine (gypsy.php): the phone down to Clab ----
     "Gypsy Seer's tent" => "The Coffee Machine",
     "`5You duck into a gypsy tent like many you have seen throughout the realm."
