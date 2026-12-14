@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.65
+
+- **The O3 outage fight, reworked.** The fight, the victory and the defeat no longer talk about a dragon: the outage attacks with a mountain of permits, closes with one final signature and, as it dies, tells you next year's outage schedule is already printing. You wake up a new hire on a bench in the changing rooms. Dragon points are now outage points, and the news says you got through the outage (or were buried alive under it).
+
 ## 2026.12.64
 
 - **Asbestos and concrete events are now counted.** Both events only left a trace when they went wrong, so a player who walked away or reported it left nothing to see. They now log every time they come up and what was chosen, and their settings show *Times it has come up* and *Last came up for*.
