@@ -139,6 +139,8 @@ $status = [ordered]@{
     previous    = Get-InstalledVersion $BackupDir
     history     = @()
     updaterSeen = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+    # The same moment as seconds since 1970 (UTC), free of time zones, for the game page.
+    updaterSeenUnix = [int64]([DateTime]::UtcNow - [DateTime]'1970-01-01').TotalSeconds
 }
 if ($old) {
     foreach ($k in 'latest', 'notes', 'zipUrl', 'shaUrl', 'checkedAt', 'error', 'lastResult') {
@@ -447,6 +449,30 @@ function Invoke-Rollback([string]$Why) {
 # Make the task run "cron.php 31" (new day, database, comments, characters,
 # realtime) every 5 minutes; cron.php itself does the daily work only once per
 # game day. Changes nothing when the task is already right.
+# The updater's own task also starts when the server boots (2026.12.69). A
+# restart on the night of 11-12 December stopped the every-minute trigger and
+# nothing ran for days. Runs every time; changes the task only when needed.
+function Repair-UpdaterTask {
+    if (-not $PSCommandPath) { return }
+    $me = $PSCommandPath
+    $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
+        @($_.Actions | Where-Object { $_.Arguments -and $_.Arguments.Contains($me) }).Count -gt 0
+    })
+    foreach ($t in $tasks) {
+        $triggers = @($t.Triggers)
+        $hasBoot = @($triggers | Where-Object { $_.CimClass.CimClassName -eq 'MSFT_TaskBootTrigger' }).Count -gt 0
+        if ($hasBoot) { continue }
+        $boot = New-ScheduledTaskTrigger -AtStartup
+        $boot.Delay = 'PT2M'
+        $boot.Repetition = (New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Days 3650)).Repetition
+        $settings = $t.Settings
+        $settings.RestartCount = 3
+        $settings.RestartInterval = 'PT1M'
+        Set-ScheduledTask -TaskName $t.TaskName -TaskPath $t.TaskPath -Trigger ($triggers + $boot) -Settings $settings | Out-Null
+        Write-Log "Updater task '$($t.TaskName)' now also starts when the server boots"
+    }
+}
+
 function Repair-CronTask {
     $cron = Join-Path $Game 'cron.php'
     $tasks = @(Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object {
@@ -558,6 +584,7 @@ try {
         try { Exit-Maintenance } catch { Remove-Item -LiteralPath $MaintenanceFlag -Force -ErrorAction SilentlyContinue }
     }
 
+    try { Repair-UpdaterTask } catch { Write-Log "Could not check the updater task: $($_.Exception.Message)" }
     try { Repair-CronTask } catch { Write-Log "Could not check the maintenance task: $($_.Exception.Message)" }
     try { Repair-Performance } catch { Write-Log "Could not apply the speed-ups: $($_.Exception.Message)" }
 
