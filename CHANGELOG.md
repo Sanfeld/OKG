@@ -5,6 +5,11 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.69
+
+- **The Game updates page warns when the updater is not running.** The OKG Updater stopped on the night of 11-12 December and the page kept saying *The game is up to date*. When the updater has not been seen for 10 minutes, the page now says so, with what to do in Task Scheduler, and no longer claims the game is up to date.
+- **The updater also starts when the server boots,** and Windows retries it if a run fails. The updater adds this to its own scheduled task the first time it runs; `Install-LoGDUpdater.ps1` sets it up for new installs.
+
 ## 2026.12.68
 
 - **On shift now in the menus.** Simpevarp (under Info), O1 and Clab now have an **On shift now (N)** menu entry for anyone who wants to look: a list of who is online with their job, level, where they are and when they were last active, and a way back to where you came from. Both the menu entry and the stats panel list can be turned off in the module's settings.

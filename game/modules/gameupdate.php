@@ -124,6 +124,8 @@ function gameupdate_dohook(string $hookname, array $args): array
             $line .= ' · <b>' . gameupdate_h($status['latest']) . ' is available</b>';
             addnav('Update to ' . $status['latest'], $self . '&op=update');
             $buttons[] = ['Update to ' . $status['latest'], $self . '&op=update', ''];
+        } elseif (gameupdate_stale($status) !== '') {
+            $line .= ' · <b>the updater is not running</b>';
         } else {
             $line .= ' · up to date';
         }
@@ -231,6 +233,13 @@ function gameupdate_run(): void
     }
     rawoutput('</tbody></table>');
 
+    $stale = gameupdate_stale($status);
+    if ($stale !== '') {
+        rawoutput('<div class="alert alert-danger" role="alert"><b>The OKG Updater is not running.</b> It was last seen ' . gameupdate_h($stale)
+            . ', and it normally runs every minute, so checks and updates do nothing and the versions above may be out of date.'
+            . ' On the server, open Task Scheduler, find the task <b>OKG Updater</b>: if it says Running, right-click and End it; then right-click and Run it.'
+            . ' If it is Disabled, Enable it first; if it is missing, run Install-LoGDUpdater.ps1 again as administrator.</div>');
+    }
     if (!empty($status['state'])) {
         rawoutput('<div class="alert alert-warning" role="status"><b>Working:</b> ' . gameupdate_h($status['state']) . '</div>');
     } elseif (!empty($status['error'])) {
@@ -243,7 +252,7 @@ function gameupdate_run(): void
             rawoutput('<pre style="white-space:pre-wrap;font-size:.9rem;max-width:720px">' . gameupdate_h($status['notes']) . '</pre>');
         }
         addnav('Update to ' . $status['latest'], $self . '&op=update');
-    } elseif (empty($status['state'])) {
+    } elseif (empty($status['state']) && $stale === '') {
         output("`n`@The game is up to date.`0`n");
     }
 
@@ -267,4 +276,16 @@ function gameupdate_run(): void
     }
 
     page_footer();
+}
+
+/** When the updater has not been seen for over 10 minutes: when it was last seen, else ''. */
+function gameupdate_stale(?array $status): string
+{
+    $seen = (string) ($status['updaterSeen'] ?? '');
+    if ($seen === '') {
+        return '';
+    }
+    // Seconds since 1970 when the updater writes them (2026.12.69 on); before that, its local time.
+    $t = !empty($status['updaterSeenUnix']) ? (int) $status['updaterSeenUnix'] : strtotime($seen);
+    return ($t !== false && time() - $t > 600) ? $seen : '';
 }
