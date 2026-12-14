@@ -494,7 +494,7 @@ try {
     `$now = [int64]([DateTime]::UtcNow - [DateTime]'1970-01-01').TotalSeconds
     if (`$seen -gt 0 -and (`$now - `$seen) -gt 900) {
         Stop-ScheduledTask -TaskName '$($updaterTask.TaskName)' -TaskPath '$($updaterTask.TaskPath)' -ErrorAction SilentlyContinue
-        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { `$_.CommandLine -and `$_.CommandLine.Contains('Update-LoGD.ps1') } |
+        Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { `$_.CommandLine -and `$_.CommandLine.Contains('$PSCommandPath') } |
             ForEach-Object { Stop-Process -Id `$_.ProcessId -Force -ErrorAction SilentlyContinue }
         Start-Sleep -Seconds 5
         Start-ScheduledTask -TaskName '$($updaterTask.TaskName)' -TaskPath '$($updaterTask.TaskPath)'
