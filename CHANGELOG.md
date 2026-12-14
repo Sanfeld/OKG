@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.70
+
+- **The updater can no longer go silent for days.** Time limits on every download; the slow Windows checks (scheduled tasks, IIS) run once an hour instead of every minute, since they can hang while Windows installs updates; a run that died holding the updater's lock no longer blocks the next one. And a new **OKG Updater watchdog** task (SYSTEM, every 10 minutes and after boot) restarts the updater whenever it has been silent for 15 minutes, noting it in the updater log. The updater sets the watchdog up by itself.
+
 ## 2026.12.69
 
 - **The Game updates page warns when the updater is not running.** The OKG Updater stopped on the night of 11-12 December and the page kept saying *The game is up to date*. When the updater has not been seen for 10 minutes, the page now says so, with what to do in Task Scheduler, and no longer claims the game is up to date.
