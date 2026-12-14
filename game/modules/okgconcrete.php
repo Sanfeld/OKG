@@ -33,6 +33,8 @@ function okgconcrete_getmoduleinfo(): array
         'download' => '',
         'settings' => [
             'Through the wall,title',
+            'times' => 'Times it has come up (all players),viewonly|0',
+            'lastby' => 'Last came up for,viewonly|',
             'chance' => 'Chance (as the other O1 events),range,0,100,5|40',
             'minlevel' => 'Lowest level to get it,range,1,15,1|3',
             'blackoutminutes' => 'A cut cable: O1 on emergency lighting for (minutes),range,0,240,5|30',
@@ -112,10 +114,17 @@ function okgconcrete_runevent(string $type, string $link = ''): void
     $level = max(1, (int) $session['user']['level']);
     $op = (string) httpget('op');
 
+    if ($op !== '' && $op !== 'search') {
+        debuglog("okgconcrete: chose $op");
+    }
     switch ($op) {
         case '':
         case 'search':
             set_module_pref('seen', 1);
+            // Counted and logged every time, whatever the player picks: walking away leaves no other trace.
+            increment_module_setting('times', 1, 'okgconcrete');
+            set_module_setting('lastby', \Lotgd\Sanitize::sanitize((string) $session['user']['name']) . ', ' . date('Y-m-d H:i'), 'okgconcrete');
+            debuglog('okgconcrete: got the work order to cut through the wall');
             output("`7A work order is taped to the wall of %s: `&\"Open a penetration here for the new cable route. 300 mm core drill. Today.\"`n`n"
                 . "`7The concrete is old, grey and forty years thick with secrets. Somewhere behind it run cables and pipes, and the drawings are from 1971.`0`n", nuclear_room());
             addnav('Through the wall');

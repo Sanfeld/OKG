@@ -44,6 +44,8 @@ function okgasbestos_getmoduleinfo(): array
         'download' => '',
         'settings' => [
             'The packed penetration,title',
+            'times' => 'Times it has come up (all players),viewonly|0',
+            'lastby' => 'Last came up for,viewonly|',
             'chance' => 'Chance (as the other O1 events),range,0,100,5|40',
             'minlevel' => 'Lowest level to get it,range,1,15,1|3',
             'Asbestos cleanup (changes count at once / also for a sealed O1),title',
@@ -213,10 +215,17 @@ function okgasbestos_runevent(string $type, string $link = ''): void
     $level = max(1, (int) $session['user']['level']);
     $op = (string) httpget('op');
 
+    if ($op !== '' && $op !== 'search') {
+        debuglog("okgasbestos: chose $op");
+    }
     switch ($op) {
         case '':
         case 'search':
             set_module_pref('seen', 1);
+            // Counted and logged every time, whatever the player picks: walking away leaves no other trace.
+            increment_module_setting('times', 1, 'okgasbestos');
+            set_module_setting('lastby', \Lotgd\Sanitize::sanitize((string) $session['user']['name']) . ', ' . date('Y-m-d H:i'), 'okgasbestos');
+            debuglog('okgasbestos: found the packed penetration');
             output("`7Behind a pipe in %s you find a penetration through the wall. Around the pipe, packed into the gap, is something grey-white and fibrous, crumbling at the edges.`n`n"
                 . "`7Old insulation. From the seventies. It could be asbestos.`0`n", nuclear_room());
             if ($abatement) {
