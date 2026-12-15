@@ -121,6 +121,13 @@ foreach ($k in 'auto', 'failedVersion', 'lastAutoTry') {
         $config | Add-Member -NotePropertyName $k -NotePropertyValue $(if ($k -eq 'auto') { $false } else { '' })
     }
 }
+# Nightly backups (2026.12.71): where to, how many to keep, when last made.
+foreach ($k in 'backupDir', 'backupKeep', 'lastBackup') {
+    if (-not ($config.PSObject.Properties.Name -contains $k)) {
+        $default = switch ($k) { 'backupDir' { 'C:\OKG-backups' } 'backupKeep' { 7 } default { '' } }
+        $config | Add-Member -NotePropertyName $k -NotePropertyValue $default
+    }
+}
 
 $old = Read-Json $StatusFile
 $status = [ordered]@{
@@ -138,12 +145,18 @@ $status = [ordered]@{
     canRollback = (Test-Path (Join-Path $BackupDir 'common.php'))
     previous    = Get-InstalledVersion $BackupDir
     history     = @()
+    backupLast  = ''
+    backupFile  = ''
+    backupSize  = ''
+    backupError = ''
+    backupDir   = [string]$config.backupDir
+    backupKeep  = [int]$config.backupKeep
     updaterSeen = (Get-Date).ToString('yyyy-MM-dd HH:mm')
     # The same moment as seconds since 1970 (UTC), free of time zones, for the game page.
     updaterSeenUnix = [int64]([DateTime]::UtcNow - [DateTime]'1970-01-01').TotalSeconds
 }
 if ($old) {
-    foreach ($k in 'latest', 'notes', 'zipUrl', 'shaUrl', 'checkedAt', 'error', 'lastResult') {
+    foreach ($k in 'latest', 'notes', 'zipUrl', 'shaUrl', 'checkedAt', 'error', 'lastResult', 'backupLast', 'backupFile', 'backupSize', 'backupError') {
         if ($null -ne $old.$k) { $status[$k] = [string]$old.$k }
     }
     if ($status.notes.Length -gt 4000) { $status.notes = $status.notes.Substring(0, 4000) + ' ...' }
@@ -298,11 +311,104 @@ function Restore-Backup {
 # ---------------------------------------------------------------------------
 # Update
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# Backups: the game database (MariaDB's own dump tool, one consistent snapshot)
+# and dbconnect.php, zipped as <database>-<date>-<time>.zip in the backup folder.
+# The newest $config.backupKeep are kept. Made every night after 02:00, before
+# every update, and when asked on the Game updates page.
+# ---------------------------------------------------------------------------
+function Get-DbSettings {
+    $dbc = Join-Path $Game 'dbconnect.php'
+    if (-not (Test-Path -LiteralPath $dbc)) { throw 'dbconnect.php not found' }
+    $text = [IO.File]::ReadAllText($dbc)
+    $get = {
+        param($name)
+        $m = [regex]::Match($text, "'$name'\s*=>\s*'((?:[^'\\]|\\.)*)'")
+        if ($m.Success) { $m.Groups[1].Value -replace "\\(['\\])", '$1' } else { '' }
+    }
+    $db = [ordered]@{ host = (& $get 'DB_HOST'); user = (& $get 'DB_USER'); pass = (& $get 'DB_PASS'); name = (& $get 'DB_NAME'); port = '' }
+    if ($db.host -match '^(.*):(\d+)$') { $db.host = $Matches[1]; $db.port = $Matches[2] }
+    if (-not $db.name -or -not $db.user) { throw 'could not read the database settings from dbconnect.php' }
+    return $db
+}
+
+function Find-DumpTool {
+    $dirs = @()
+    Get-CimInstance Win32_Service -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'MariaDB|MySQL' -and $_.PathName } | ForEach-Object {
+        $exe = ($_.PathName -replace '^\s*"([^"]+)".*$', '$1') -replace '^\s*(\S+\.exe).*$', '$1'
+        $dirs += Split-Path $exe
+    }
+    $dirs += @(Get-ChildItem 'C:\Program Files\MariaDB*\bin', 'C:\Program Files\MySQL\*\bin' -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    foreach ($d in $dirs) {
+        foreach ($n in 'mariadb-dump.exe', 'mysqldump.exe') {
+            $p = Join-Path $d $n
+            if (Test-Path -LiteralPath $p) { return $p }
+        }
+    }
+    throw 'could not find mariadb-dump.exe (is MariaDB installed as a service?)'
+}
+
+function Invoke-Backup([string]$Why) {
+    $dir = [string]$script:config.backupDir
+    $keep = [math]::Max(1, [int]$script:config.backupKeep)
+    $script:status.state = 'Backing up the database...'; Save-Status
+    $opt = Join-Path $Private ('backup-' + [guid]::NewGuid().ToString('N') + '.cnf')
+    $tmp = Join-Path $UpdDir ('backup-' + [guid]::NewGuid().ToString('N'))
+    try {
+        if (-not (Test-Path -LiteralPath $dir)) {
+            New-Item -ItemType Directory -Path $dir -Force | Out-Null
+            # Player data and the database password: administrators and SYSTEM only.
+            & icacls.exe $dir /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' | Out-Null
+        }
+        $db = Get-DbSettings
+        $dump = Find-DumpTool
+        $q = { param($v) '"' + ($v -replace '\\', '\\' -replace '"', '\"') + '"' }
+        $lines = @('[client]', "user=$(& $q $db.user)", "password=$(& $q $db.pass)", "host=$(& $q $(if ($db.host) { $db.host } else { '127.0.0.1' }))")
+        if ($db.port) { $lines += "port=$($db.port)" }
+        [IO.File]::WriteAllLines($opt, $lines, (New-Object Text.UTF8Encoding($false)))
+        New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+        $sql = Join-Path $tmp "$($db.name).sql"
+        $err = Join-Path $tmp 'dump-errors.txt'
+        $p = Start-Process -FilePath $dump -NoNewWindow -Wait -PassThru -RedirectStandardError $err -ArgumentList @(
+            "--defaults-extra-file=`"$opt`"", '--single-transaction', '--quick', '--routines', '--triggers', '--events',
+            '--hex-blob', '--default-character-set=utf8mb4', "--result-file=`"$sql`"", $db.name)
+        if ($p.ExitCode -ne 0) {
+            $why = (Get-Content -LiteralPath $err -Raw -ErrorAction SilentlyContinue)
+            throw "the database dump failed ($($p.ExitCode)): $why"
+        }
+        Remove-Item -LiteralPath $err -Force -ErrorAction SilentlyContinue
+        Copy-Item -LiteralPath (Join-Path $Game 'dbconnect.php') -Destination $tmp
+        $stamp = Get-Date -Format 'yyyy-MM-dd-HHmm'
+        $zip = Join-Path $dir "$($db.name)-$stamp.zip"
+        Compress-Archive -Path (Join-Path $tmp '*') -DestinationPath $zip -CompressionLevel Optimal -Force
+        $size = (Get-Item -LiteralPath $zip).Length
+        $old = @(Get-ChildItem -LiteralPath $dir -Filter "$($db.name)-*.zip" -File | Sort-Object LastWriteTime -Descending | Select-Object -Skip $keep)
+        $old | Remove-Item -Force -ErrorAction SilentlyContinue
+        $script:config.lastBackup = (Get-Date).ToString('yyyy-MM-dd')
+        $script:status.backupLast = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+        $script:status.backupFile = $zip
+        $script:status.backupSize = '{0:N1} MB' -f ($size / 1MB)
+        $script:status.backupError = ''
+        Write-Log "Backup ($Why): $zip, $($script:status.backupSize); $($old.Count) old backup(s) removed"
+    } catch {
+        $script:status.backupError = "$(Get-Date -Format 'yyyy-MM-dd HH:mm') $($_.Exception.Message)"
+        Write-Log "Backup failed ($Why): $($_.Exception.Message)"
+        $script:config.lastBackup = (Get-Date).ToString('yyyy-MM-dd')   # tried today; next try tomorrow (or when asked)
+    } finally {
+        Remove-Item -LiteralPath $opt -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+        $script:status.backupDir = [string]$script:config.backupDir
+        $script:status.backupKeep = [int]$script:config.backupKeep
+        $script:status.state = ''; Save-Status
+    }
+}
+
 function Install-Update([string]$Why) {
     $target = $script:status.latest
     $from = Get-InstalledVersion $Game
     if (-not $from) { $from = 'unknown' }
     if (-not $script:status.zipUrl) { throw 'Nothing to install: check for updates first.' }
+    Invoke-Backup "before updating to $target"
 
     $script:status.state = "Downloading $target..."; $script:status.error = ''; Save-Status
     if (Test-Path $WorkDir) { Remove-Item $WorkDir -Recurse -Force }
@@ -649,7 +755,7 @@ try {
 
     # 1. Requests from the game's page, oldest first (each read once, then removed).
     #    Switches and checks are all applied; of update/rollback, the last one wins.
-    $action = ''; $by = ''
+    $action = ''; $by = ''; $backupNow = $false
     Get-ChildItem -Path $UpdDir -Filter 'request*.json' -File | Sort-Object Name | ForEach-Object {
         $req = Read-Json $_.FullName
         Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue
@@ -662,6 +768,21 @@ try {
                 Add-History ("Nightly updates turned " + $(if ($config.auto) { 'on' } else { 'off' }) + " $who")
             }
             'check' { if (-not $action) { $action = 'check' } }
+            'backup' { $backupNow = $true }
+            'backupdir' {
+                $d = ([string]$req.dir).Trim().TrimEnd('\')
+                # A local folder outside the game; never inside the web site.
+                if ($d -match '^[A-Za-z]:\\[^:*?"<>|]+$' -and $d -notmatch '\.\.' -and -not $d.StartsWith($Root, [StringComparison]::OrdinalIgnoreCase)) {
+                    $config.backupDir = $d
+                    Add-History "Backup folder set to $d $who"
+                } else {
+                    Add-History "Backup folder '$d' refused: use a local folder like D:\OKG-backups, outside the game $who"
+                }
+            }
+            'backupkeep' {
+                $n = [int]$req.keep
+                if ($n -ge 1 -and $n -le 60) { $config.backupKeep = $n; Add-History "Backups kept set to $n $who" }
+            }
             { $_ -in 'update', 'rollback' } { $action = $a; $by = $who }
             default { Write-Log "Ignored unknown request '$a'" }
         }
@@ -674,6 +795,13 @@ try {
         Update-Check
     }
     Save-Status
+
+    # 2b. The nightly backup (from 02:00, once a day), or one asked for now.
+    $status.backupDir = [string]$config.backupDir
+    $status.backupKeep = [int]$config.backupKeep
+    if ($backupNow -or ((Get-Date).Hour -ge 2 -and $config.lastBackup -ne (Get-Date).ToString('yyyy-MM-dd'))) {
+        Invoke-Backup $(if ($backupNow) { 'asked' } else { 'nightly' })
+    }
 
     # 3. Update, rollback, or a nightly update.
     try {

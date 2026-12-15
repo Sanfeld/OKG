@@ -180,6 +180,26 @@ function gameupdate_run(): void
             $message = 'Could not leave the request in ' . $dir . '. Is the OKG Updater installed?';
         }
     }
+    if ($op === 'backup' || $op === 'backupset') {
+        $ok = true;
+        if ($op === 'backup') {
+            $ok = gameupdate_request('backup');
+            $message = 'A backup has been asked for. It is made within a minute or two: press Refresh.';
+        } else {
+            $newDir = trim((string) httppost('backupdir'));
+            $keep = (int) httppost('backupkeep');
+            if ($newDir !== '' && $newDir !== (string) ($status['backupDir'] ?? '')) {
+                $ok = gameupdate_request('backupdir', ['dir' => $newDir]);
+            }
+            if ($ok && $keep >= 1 && $keep <= 60 && $keep !== (int) ($status['backupKeep'] ?? 0)) {
+                $ok = gameupdate_request('backupkeep', ['keep' => $keep]);
+            }
+            $message = 'The backup settings have been handed to the updater; they show here within a minute. A folder that is not a local folder outside the game is refused (see History).';
+        }
+        if (!$ok) {
+            $message = 'Could not leave the request in ' . $dir . '. Is the OKG Updater installed?';
+        }
+    }
 
     if ($op === 'update' && $status && !empty($status['available'])) {
         output("`c`b`^Update the game to %s?`b`c`n", $status['latest']);
@@ -226,6 +246,10 @@ function gameupdate_run(): void
         'Nightly updates (3–5)' => !empty($status['auto']) ? 'On' : 'Off',
         'Last update' => $status['lastResult'] ?? '',
         'Updater last seen' => $status['updaterSeen'] ?? '',
+        'Last backup' => ($status['backupLast'] ?? '') !== ''
+            ? $status['backupLast'] . ' · ' . ($status['backupSize'] ?? '') . ' · ' . basename((string) ($status['backupFile'] ?? ''))
+            : 'none yet (made every night after 02:00)',
+        'Backups kept' => (($status['backupKeep'] ?? '') !== '' ? $status['backupKeep'] . ' newest, in ' : 'in ') . ($status['backupDir'] ?? '?'),
     ];
     rawoutput('<table class="table" style="max-width:720px"><tbody>');
     foreach ($rows as $k => $v) {
@@ -233,6 +257,9 @@ function gameupdate_run(): void
     }
     rawoutput('</tbody></table>');
 
+    if (!empty($status['backupError'])) {
+        rawoutput('<div class="alert alert-danger" role="alert"><b>The last backup failed:</b> ' . gameupdate_h((string) $status['backupError']) . '</div>');
+    }
     $stale = gameupdate_stale($status);
     if ($stale !== '') {
         rawoutput('<div class="alert alert-danger" role="alert"><b>The OKG Updater is not running.</b> It was last seen ' . gameupdate_h($stale)
@@ -264,8 +291,18 @@ function gameupdate_run(): void
         rawoutput('</ul>');
     }
 
+    // Backup settings: where the nightly backups go and how many are kept.
+    rawoutput('<h4>Backups</h4><form method="post" action="' . gameupdate_h($self . '&op=backupset') . '" style="max-width:720px">'
+        . '<p>Every night after 02:00, and before every update, the updater saves the game database and its settings as a zip file. '
+        . 'Pick a folder on another disk than the game, or one that OneDrive or a NAS copies elsewhere.</p>'
+        . '<label>Folder <input name="backupdir" size="40" value="' . gameupdate_h((string) ($status['backupDir'] ?? '')) . '"></label> '
+        . '<label>Keep <input name="backupkeep" type="number" min="1" max="60" style="width:5em" value="' . (int) ($status['backupKeep'] ?? 7) . '"></label> '
+        . '<input type="submit" class="button" value="Save"></form>');
+    addnav('', $self . '&op=backupset');
+
     addnav('Game updates');
     addnav('Check for updates', $self . '&op=check');
+    addnav('Back up now', $self . '&op=backup');
     if (!empty($status['auto'])) {
         addnav('Turn nightly updates off', $self . '&op=auto&on=0');
     } else {
