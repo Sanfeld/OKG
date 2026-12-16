@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.72
+
+- **All four wash options at the O1 scanner.** The bottom menu showed only two of a page's choices and hid the rest behind *More*, so players at the decontamination shower could only see two of the four places to wash. Pages with up to four choices now show them all.
+
 ## 2026.12.71
 
 - **Nightly backups.** Every night after 02:00, and before every update, the OKG Updater saves the game database (a consistent snapshot with MariaDB's own dump tool) and the game's settings file as a zip, `okg-<date>-<time>.zip`, in **C:\OKG-backups**, keeping the newest 7. The Game updates page shows the last backup and has **Back up now**; the folder and how many to keep can be changed there (a local folder outside the game, for example on another disk or in OneDrive). A failed backup shows in red on the page. The backup folder is readable by administrators only.
