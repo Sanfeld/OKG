@@ -366,7 +366,9 @@
             if (!out.length) { return null; }
             return { mode: 'page', buttons: out.concat([{ places: true, label: 'Places', icon: 'places', kind: 'quiet' }]) };
         }
-        return { mode: 'page', buttons: localButtons(local, 3).concat(backs(items, cur)) };
+        /* Up to 4 choices all show (the 4 wash spots at the O1 scanner): hiding
+           half of a choice behind More left players stuck. More beyond that. */
+        return { mode: 'page', buttons: localButtons(local, local.length <= 4 ? 4 : 3).concat(backs(items, cur)) };
     }
 
     /* Staff pages: no actions here (they have too many), just the ways out and the full menu. */
