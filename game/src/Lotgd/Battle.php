@@ -401,10 +401,15 @@ class Battle
                     $defmod = 0.6;
                     break;
             }
+            if ((int) $level <= 0) {
+                return;
+            }
+            // OKG: the inn's night watchman is Bogdan, a very large Polish fisherman.
             Buffs::applyBuff('bodyguard', [
-            'startmsg' => "`\${badguy}'s bodyguard protects them!",
-            'name' => '`&Bodyguard',
-            'wearoff' => 'The bodyguard seems to have fallen asleep.',
+            'startmsg' => "`&Something you took for a stack of fish crates gets up. Bogdan, a very large Polish fisherman, steps out of the dark corridor and plants himself between you and {badguy}`&!",
+            'roundmsg' => "`&Bogdan is in the way, and he smells strongly of herring.",
+            'name' => '`&Bogdan the fisherman',
+            'wearoff' => '`&Bogdan yawns, mutters something in Polish and goes back to his mackerel.',
             'badguyatkmod' => $badguyatkmod,
             'defmod' => $defmod,
             'rounds' => $rounds,

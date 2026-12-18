@@ -73,7 +73,8 @@ if ($op == "" && $act != "attack") {
     } else {
         $battle = true;
         if ($badguy['location'] == $iname) {
-            $badguy['bodyguardlevel'] = $badguy['boughtroomtoday'];
+            // Sleeping at the inn means Bogdan guards your door (the setting decides how hard).
+            $badguy['bodyguardlevel'] = $badguy['boughtroomtoday'] ? (int) $settings->getSetting('innbodyguard', 3) : 0;
         }
         $attackstack['enemies'][0] = $badguy;
         $attackstack['options'] = $options;

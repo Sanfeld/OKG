@@ -79,17 +79,13 @@ if ($pay) {
                 );
             }
         }
-        $bodyguards = array("Butch","Bruce","Alfonozo","Guido","Bruno","Bubba","Al","Chuck","Brutus","Nunzio","Terrance","Mitch","Rocco","Spike","Gregor","Sven","Draco");
-        $output->output("`n`n\"Also, let me tell you about our new 'Bodyguard Assistance Program' &#151; BAP.  You see, you hire one of my guards here, and they'll protect you should anyone happen to, er, pick the locks of your room,\" he says as he gestures to a series of men sitting at one of the inn's tables drinking ale.", true);
-        $output->output("They range in size from a skinny shifty-eyed fellow who appears barely able to lift his stein to a great bear of a fellow.");
-        $output->output("This bruiser has a tattoo of a heart with \"Mom\" written across it on his huge bicep, and goes to take a sip from his ale, but instead crushes his stein, squirting it all over the skinny fellow who doesn't voice any objection for obvious reasons.");
-        $output->output("\"We call it the BAP program because when someone tries to sneak into your room, BAP BAP BAP, our guys go to work.");
-        $output->output("There's only two conditions: you pay your fee up front, and the guard you choose gets to keep a portion of the rewards from any fights.\"");
-        $output->output("`n`nNot wanting to part with your money when the fields offer a place to sleep, you debate the issue.");
+        $output->output("`n`n\"And don't worry about your door,\" he says, and nods at the corner table. Something you took for a stack of fish crates moves.");
+        $output->output("It is a man: a very large Polish fisherman called Bogdan, in a wool sweater that has seen the Baltic in January, eating a whole smoked mackerel, bones and all.");
+        $output->output("\"Bogdan sleeps in the corridor upstairs. Anyone who picks the lock of a guest's room meets Bogdan first. Bogdan hauled cod nets by hand off Hel for twenty years. People who meet Bogdan in the dark usually change their plans.\"");
+        $output->output("Bogdan raises his mackerel at you in greeting. A cat under the table watches the mackerel.");
+        $output->output("`n`nNot wanting to part with your money when the lunch room has a perfectly good bench, you debate the issue.");
         $output->output("You realize, however, that the inn is a considerably safer place to sleep.");
-        $output->output("It is far harder for vagabonds to get you in your room while you sleep.");
-        $output->output("Also, those bodyguards sound pretty safe to you.");
-        //$output->output("`n`bNote, bodyguard levels not yet implemented`b`n");
+        $output->output("Nobody gets past Bogdan.");
         Nav::add(["Give him %s gold", $expense], "inn.php?op=room&pay=1");
         if ($session['user']['goldinbank'] >= $bankexpense) {
             Nav::add(["Pay %s gold from bank", $bankexpense], "inn.php?op=room&pay=2");
