@@ -268,6 +268,7 @@ $setup = array(
     "transferreceive" => "Total transfers a player can receive in one day,range,0,5,1",
     "maxtransferout" => "Amount player can transfer to others (val * level),range,5,100,5",
     "innfee" => "Fee for express inn payment (x or x%),int",
+    "innbodyguard" => "Strength of Bogdan the fisherman guarding sleepers at the inn (0 = none; 1 = 5%, 2 = 10%, 3 = 20%, 4 = 30%, 5 = 40%: the sleeper hits that much harder and the attacker defends that much worse),range,0,5,1",
 
     "Mail Settings,title",
     "mailsizelimit" => "Message size limit per message,int",

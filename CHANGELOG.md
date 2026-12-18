@@ -5,6 +5,10 @@ here is published as a GitHub release when `VERSION` changes on `master`. The
 server's OKG Updater installs it from the game's **Superuser Grotto → Game
 updates** page.
 
+## 2026.12.73
+
+- **Bogdan guards the inn.** The inn's bodyguard was there, but always at the weakest level (5%), so nobody noticed him. He is now **Bogdan, a very large Polish fisherman** who sleeps in the corridor upstairs: anyone who breaks into a sleeping player's room meets him first, and the sleeper hits 20% harder while the intruder defends 20% worse. His strength is a new game setting, *Strength of Bogdan the fisherman* (0 to 5), under the inn's settings. The inn's room text is rewritten to match.
+
 ## 2026.12.72
 
 - **All four wash options at the O1 scanner.** The bottom menu showed only two of a page's choices and hid the rest behind *More*, so players at the decontamination shower could only see two of the four places to wash. Pages with up to four choices now show them all.
